@@ -812,14 +812,14 @@ html body .tut-img-wrap { border: 0; border-radius: 12px; }
 
 html body .auth-page-wrap { min-height: 100vh; min-height: 100dvh; padding: 28px 20px 40px; background: none; align-items: flex-start; position: relative; z-index: 1; }
 html body .auth-split { width: 100%; max-width: 400px; }
-html body .auth-left-brand { text-align: start !important; margin-bottom: 34px !important; }
+html body .auth-left-brand { text-align: start !important; margin-bottom: 12px !important; }
 html body .auth-left-brand a, html body .auth-art-logo {
   font-family: var(--font-d); font-size: 1.6rem !important; font-weight: 700 !important; letter-spacing: -.03em !important;
   color: var(--t1) !important; text-decoration: none;
 }
 html body .auth-left-brand a span, html body .auth-art-logo b { color: var(--brand-2) !important; font-weight: 700; }
 html[data-theme="light"] body .auth-left-brand a span, html[data-theme="light"] body .auth-art-logo b { color: var(--brand) !important; }
-html body .auth-left-brand p { color: var(--t2) !important; font-size: .95rem !important; margin-top: 4px !important; }
+html body .auth-left-brand p { color: var(--t2) !important; font-size: .95rem !important; margin-top: 1px !important; }
 html body .auth-left .card { background: none; padding: 0; border-radius: 0 !important; }
 html body .auth-left .card h3 { font-size: 2rem; letter-spacing: -.03em; text-align: start !important; margin-bottom: 22px !important; }
 html body .auth-left .card p { font-size: .92rem !important; color: var(--t2) !important; }
