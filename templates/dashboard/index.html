@@ -144,14 +144,32 @@ html[data-theme="light"]{
 
 #ds-overlay{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);backdrop-filter:none;display:none;align-items:flex-start;justify-content:center;padding-top:80px}
 #ds-overlay.open{display:flex}
-#ds-box{background:var(--bg1);border:1px solid var(--bw2);border-radius:16px 6px 14px 8px;width:100%;max-width:600px;box-shadow:0 24px 64px rgba(0,0,0,.55);overflow:hidden;animation:ds-in .15s ease}
+#ds-box{background:var(--bg1);border:1px solid var(--bw2);border-radius:14px;width:100%;max-width:620px;overflow:hidden;animation:ds-in .15s ease}
+.ds-item-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px}
+.ds-tag{font-size:.66rem;font-weight:700;color:var(--t3);margin-inline-end:6px}
+.ds-all .ds-item-title{font-size:.8rem;color:var(--y)}
+.ds-val{font-family:var(--mono);font-size:.72rem;color:var(--t2)}
+.ds-val mark{background:var(--yg2,rgba(245,165,36,.18));color:var(--white);border-radius:3px;padding:0 1px}
+#ds-results[aria-busy="true"]{opacity:.55}
+.pays-find{display:flex;align-items:center;gap:8px;height:38px;min-width:200px;flex:0 1 250px;padding:0 10px;border:1px solid var(--bw2);border-radius:var(--rSm);background:var(--bg2)}
+.pays-find:focus-within{border-color:var(--y)}
+.pays-find .ico{width:15px;height:15px;color:var(--t3);flex-shrink:0}
+.pays-find input{flex:1;min-width:0;background:none;border:0;outline:0;font:inherit;font-size:.84rem;color:var(--white)}
+.pays-find input::placeholder{color:var(--t4)}
+.pays-find button{border:0;background:none;color:var(--t3);cursor:pointer;display:inline-flex;padding:2px}
+.pays-find button:hover{color:var(--white)}
+.pays-find button[hidden]{display:none}
+@media (min-width:641px){ html body #t-pays .ph > .ph-actions{flex-wrap:nowrap} html body #t-pays .pays-find{flex:1 1 220px;min-width:150px} }
+
 @keyframes ds-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.7)}}
 #ds-input-row{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bw)}
 #ds-input-row svg{flex-shrink:0;opacity:.45}
 #ds-q{flex:1;background:none;border:none;outline:none;font-size:1rem;font-family:inherit;color:var(--white);caret-color:var(--y)}
 #ds-q::placeholder{color:var(--t4)}
-#ds-kbd{font-size:.65rem;padding:2px 7px;border-radius:5px;border:1px solid var(--bw2);color:var(--t3);background:var(--bg3);white-space:nowrap;flex-shrink:0}
+#ds-kbd{font:inherit;font-size:.65rem;padding:2px 7px;border-radius:5px;border:1px solid var(--bw2);color:var(--t3);background:var(--bg3);white-space:nowrap;flex-shrink:0;cursor:pointer}
+.ds-k-m{display:none}
+
 #ds-results{max-height:380px;overflow-y:auto}
 #ds-results:empty::after{content:var(--fg-ds-type-to-search,'Type to search payments…');display:block;padding:24px;text-align:center;color:var(--t4);font-size:.85rem}
 .ds-section{padding:8px 12px 4px;font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t4)}
@@ -171,7 +189,7 @@ html[data-theme="light"]{
 #ds-trigger{display:flex;align-items:center;gap:7px;width:100%;padding:5px 8px;margin-bottom:4px;background:var(--bg2);border:1px solid var(--bw);border-radius:var(--rSm);cursor:pointer;color:var(--t3);font-size:.72rem;font-family:inherit;transition:all .15s;overflow:hidden;text-align:start}
 #ds-trigger:hover{border-color:var(--y);color:var(--t1);background:var(--yg2)}
 #ds-trigger-kbd{margin-inline-start:auto;font-size:.58rem;padding:1px 5px;border-radius:4px;border:1px solid var(--bw);background:var(--bg1);color:var(--t4)}
-html[data-theme="light"] #ds-box{box-shadow:0 24px 64px rgba(0,0,0,.18)}
+@media (max-width:640px){ html body #ds-overlay{padding:0;align-items:stretch} html body #ds-box{max-width:none;border-radius:0;border:0;display:flex;flex-direction:column} html body #ds-results{max-height:none;flex:1} html body #ds-footer{display:none} html body #ds-input-row #ds-kbd{border:0;background:none;font-size:.95rem;font-weight:600;color:var(--y);padding:6px 2px} .ds-k-d{display:none} .ds-k-m{display:inline} html body #t-pays .ph.ph-stack > .ph-actions{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))} html body #t-pays .ph.ph-stack > .ph-actions > .pays-find{grid-column:1 / -1} .ds-item{flex-wrap:wrap} .ds-item-meta{width:100%;text-align:start;display:flex;align-items:center;justify-content:space-between;gap:8px} .ds-item-row{margin-top:0}}
 html[data-theme="light"] #ds-overlay{background:rgba(0,0,0,.3)}
 
 #report-form-wrap{display:none;margin-top:14px;border-top:1px solid var(--bw);padding-top:14px}
@@ -390,8 +408,8 @@ html[data-theme="light"] #sb-profile-popup{
   <div id="ds-box">
     <div id="ds-input-row">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="ds-q" type="text" placeholder="Search by TxID, Order ID, Payment ID…" data-i18n-placeholder="Search by TxID, Order ID, Payment ID…" autocomplete="off" spellcheck="false">
-      <span id="ds-kbd">Esc</span>
+      <input id="ds-q" type="text" placeholder="Payment ID, TxID, address, order…" data-i18n-placeholder="Payment ID, TxID, address, order…" autocomplete="off" spellcheck="false">
+      <button type="button" id="ds-kbd" onclick="dsClose()" aria-label="Close" data-i18n-aria-label="Close"><span class="ds-k-d">Esc</span><span class="ds-k-m" data-i18n="Cancel">Cancel</span></button>
     </div>
     <div id="ds-results" role="listbox"></div>
     <div id="ds-footer">
@@ -412,12 +430,7 @@ html[data-theme="light"] #sb-profile-popup{
     </div>
   </div>
   <nav class="sb-nav">
-    <button id="ds-trigger" onclick="dsOpen()" title="Search" data-i18n-title="Search">
-      {{ icon('search', 'ico') }}
-      <span class="ni-label"><span data-i18n="Search…">Search…</span> <span id="ds-trigger-kbd">Ctrl K</span></span>
-    </button>
 
-    <div class="sb-sect" data-i18n="Main">Main</div>
     <div class="ni-group" data-ni-node="home">
       <div class="ni-row">
     <button class="ni tone-teal mob-hide active" id="sb-home" data-tip="Your sales and latest payments at a glance." onclick="go('home','sb-home','mb-home')">
@@ -458,6 +471,14 @@ html[data-theme="light"] #sb-profile-popup{
     </button>
       </div>
     </div>
+    <div class="ni-group" data-ni-node="mints">
+      <div class="ni-row">
+    <button class="ni tone-teal" id="sb-mints" data-tip="Transparent payments you minted to Spark." onclick="go('mints','sb-mints',null)">
+      {{ icon('layers', 'ico') }}
+      <span class="ni-label" data-i18n="Spark mints">Spark mints</span>
+    </button>
+      </div>
+    </div>
 
     <div class="sb-sect" data-i18n="Developers">Developers</div>
     <div class="ni-group" data-ni-node="api">
@@ -482,19 +503,11 @@ html[data-theme="light"] #sb-profile-popup{
       </div>
       <div class="ni-children">
         <div class="ni-children-inner">
-          <div class="ni-group" data-ni-node="sec-appname">
+          <div class="ni-group" data-ni-node="sec-general">
             <div class="ni-row">
               <button class="ni" onclick="go('sec','sb-sec','mb-sec');secTab('appname')">
-                {{ icon('tag', 'ico') }}
-                <span class="ni-label" data-i18n="App Name">App Name</span>
-              </button>
-            </div>
-          </div>
-          <div class="ni-group" data-ni-node="sec-notify">
-            <div class="ni-row">
-              <button class="ni" onclick="go('sec','sb-sec','mb-sec');secTab('notify')">
-                {{ icon('bell', 'ico') }}
-                <span class="ni-label" data-i18n="Notifications">Notifications</span>
+                {{ icon('sliders-horizontal', 'ico') }}
+                <span class="ni-label" data-i18n="General">General</span>
               </button>
             </div>
           </div>
@@ -503,14 +516,6 @@ html[data-theme="light"] #sb-profile-popup{
               <button class="ni" onclick="go('sec','sb-sec','mb-sec');secTab('theme')">
                 {{ icon('palette', 'ico') }}
                 <span class="ni-label" data-i18n="Checkout Theme">Checkout Theme</span>
-              </button>
-            </div>
-          </div>
-          <div class="ni-group" data-ni-node="sec-privacy">
-            <div class="ni-row">
-              <button class="ni" onclick="go('sec','sb-sec','mb-sec');secTab('privacy')">
-                {{ icon('eye-off', 'ico') }}
-                <span class="ni-label" data-i18n="Privacy">Privacy</span>
               </button>
             </div>
           </div>
@@ -539,19 +544,11 @@ html[data-theme="light"] #sb-profile-popup{
       </div>
       <div class="ni-children">
         <div class="ni-children-inner">
-          <div class="ni-group" data-ni-node="account-password">
+          <div class="ni-group" data-ni-node="account-security">
             <div class="ni-row">
               <button class="ni" onclick="go('account','sb-account',null);secTab('password')">
-                {{ icon('key-round', 'ico') }}
-                <span class="ni-label" data-i18n="Password">Password</span>
-              </button>
-            </div>
-          </div>
-          <div class="ni-group" data-ni-node="account-tfa">
-            <div class="ni-row">
-              <button class="ni" onclick="go('account','sb-account',null);secTab('tfa')">
-                {{ icon('smartphone', 'ico') }}
-                <span class="ni-label" data-i18n="Secure 2FA">Secure 2FA</span>
+                {{ icon('shield', 'ico') }}
+                <span class="ni-label" data-i18n="Security">Security</span>
               </button>
             </div>
           </div>
@@ -744,19 +741,32 @@ html[data-theme="light"] #sb-profile-popup{
     <ol class="pv-steps" id="pv-steps"></ol>
   </section>
   <div class="pv-grid">
-    <section class="mt-sec">
-      <header class="sec-head"><h3 data-i18n="Payment">Payment</h3></header>
-      <dl class="kv" id="pv-kv-pay"></dl>
-    </section>
-    <section class="mt-sec">
-      <header class="sec-head"><h3 data-i18n="Customer">Customer</h3></header>
-      <dl class="kv" id="pv-kv-cust"></dl>
-    </section>
+    <div class="pv-col">
+      <section class="mt-sec">
+        <header class="sec-head"><h3 data-i18n="Amount">Amount</h3></header>
+        <dl class="kv" id="pv-kv-amt"></dl>
+      </section>
+      <section class="mt-sec">
+        <header class="sec-head"><h3 data-i18n="Payment">Payment</h3></header>
+        <dl class="kv" id="pv-kv-pay"></dl>
+      </section>
+    </div>
+    <div class="pv-col">
+      <section class="mt-sec">
+        <header class="sec-head"><h3 data-i18n="Refund">Refund</h3><span id="pv-refund-status"></span></header>
+        <dl class="kv" id="pv-kv-ref"></dl>
+        <div id="pv-refunds" class="plist"></div>
+      </section>
+      <section class="mt-sec">
+        <header class="sec-head"><h3 data-i18n="Customer">Customer</h3></header>
+        <dl class="kv" id="pv-kv-cust"></dl>
+      </section>
+      <section class="mt-sec" id="pv-mnt-sec" style="display:none">
+        <header class="sec-head"><h3 data-i18n="Spark mint">Spark mint</h3><span id="pv-mnt-status"></span></header>
+        <div id="pv-mnt"></div>
+      </section>
+    </div>
   </div>
-  <section class="mt-sec" id="pv-refunds-sec" style="display:none">
-    <header class="sec-head"><h3 data-i18n="Refunds">Refunds</h3><span class="sec-side" id="pv-refunds-total"></span></header>
-    <div id="pv-refunds" class="plist"></div>
-  </section>
 </div>
 
 <div id="t-analytics" class="tab" style="display:none">
@@ -934,41 +944,56 @@ html[data-theme="light"] #sb-profile-popup{
 </div>
 
 <div id="t-wallet" class="tab" style="display:none">
-  <div class="ph"><div class="ph-title"><div><h2 tabindex="0" style="cursor:help" data-tip="FiroGate only watches. It can never move your funds." data-i18n="Payment methods">Payment methods</h2></div></div></div>
+  <div class="ph"><div class="ph-title"><div>
+    <h2 data-i18n="Payment methods">Payment methods</h2>
+    <p class="pm-lead" data-i18n="How customers can pay you. FiroGate only watches your wallet. It can never move your funds.">How customers can pay you. FiroGate only watches your wallet. It can never move your funds.</p>
+  </div></div></div>
 
   <div class="pm-grid">
     <section class="pm-card" id="pm-spark">
       <header class="pm-top">
-        <div class="pm-name"><img class="pm-coin" src="{{ '/static/images/firo-coin.svg'|bust }}" alt="" aria-hidden="true"><h3 data-no-i18n>Spark</h3><span class="pm-tag" tabindex="0" data-tip="Customers pay privately. Amounts stay hidden." data-i18n="Private">Private</span></div>
-        <button type="button" class="pm-switch" id="pm-spark-toggle" role="switch" aria-checked="false" aria-label="Spark" onclick="pmToggle('spark', this)"><i></i></button>
+        <div class="pm-name"><img class="pm-coin" src="{{ '/static/images/firo-coin.svg'|bust }}" alt="" aria-hidden="true"><h3 data-no-i18n>Spark</h3><span class="pm-tag" data-i18n="Private">Private</span></div>
+        <label class="pm-onoff"><span class="pm-onoff-txt" id="pm-spark-state"></span>
+          <button type="button" class="pm-switch" id="pm-spark-toggle" role="switch" aria-checked="false" aria-label="Spark at checkout" data-i18n-aria-label="Spark at checkout" onclick="pmToggle('spark', this)"><i></i></button>
+        </label>
       </header>
+      <p class="pm-desc" data-i18n="Customers pay privately. The amount and sender stay hidden.">Customers pay privately. The amount and sender stay hidden.</p>
 
       <div id="spark-loading"><div class="skel-line" style="width:60%;height:12px;margin:14px 0"></div></div>
 
       <div id="spark-empty" style="display:none">
         <label class="flabel" for="spark-viewkey-input" data-i18n="Spark view key">Spark view key</label>
         <textarea id="spark-viewkey-input" class="finput pm-input" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste your Spark full view key (hex)…" data-i18n-placeholder="Paste your Spark full view key (hex)…"></textarea>
-        <div class="pm-hint" data-i18n="Wallet: Settings → Spark View Key">Wallet: Settings → Spark View Key</div>
+        <div class="pm-hint" data-i18n="Find it in your wallet: Settings → Spark View Key">Find it in your wallet: Settings → Spark View Key</div>
         <div id="spark-connect-alert"></div>
         <button class="btn btn-y pm-btn" onclick="connectSparkViewKey()" id="spark-connect-btn" data-i18n="Connect">Connect</button>
       </div>
 
       <div id="spark-connected" style="display:none">
-        <div class="pm-status"><span class="pm-dot"></span><span data-i18n="Connected">Connected</span><span class="pm-meta"><span id="spark-network">mainnet</span><span id="spark-key-suffix"></span></span></div>
-        <button class="pm-remove" onclick="disconnectSpark()" data-i18n="Remove">Remove</button>
+        <dl class="pm-rows">
+          <div><dt data-i18n="Wallet">Wallet</dt><dd><span class="pm-ok"><span class="pm-dot"></span><span data-i18n="Connected">Connected</span></span></dd></div>
+          <div><dt data-i18n="Network">Network</dt><dd id="spark-network">Mainnet</dd></div>
+          <div><dt data-i18n="View key">View key</dt><dd><code id="spark-key-suffix">—</code></dd></div>
+          <div><dt data-i18n="Connected on">Connected on</dt><dd id="spark-since">—</dd></div>
+        </dl>
+        <p class="pm-offnote" data-i18n="Off: customers can't pick Spark right now.">Off: customers can't pick Spark right now.</p>
+        <button type="button" class="pm-remove" onclick="disconnectSpark()" data-i18n="Disconnect Spark">Disconnect Spark</button>
       </div>
     </section>
 
     <section class="pm-card" id="pm-transparent">
       <header class="pm-top">
-        <div class="pm-name"><img class="pm-coin" src="{{ '/static/images/firo-coin.svg'|bust }}" alt="" aria-hidden="true"><h3 data-i18n="Transparent">Transparent</h3><span class="pm-tag pm-tag-pub" tabindex="0" data-tip="Works with any Firo wallet. New address for every order." data-i18n="Public">Public</span></div>
-        <button type="button" class="pm-switch" id="pm-transparent-toggle" role="switch" aria-checked="false" aria-label="Transparent" onclick="pmToggle('transparent', this)"><i></i></button>
+        <div class="pm-name"><img class="pm-coin" src="{{ '/static/images/firo-coin.svg'|bust }}" alt="" aria-hidden="true"><h3 data-i18n="Transparent">Transparent</h3><span class="pm-tag pm-tag-pub" data-i18n="Public">Public</span></div>
+        <label class="pm-onoff"><span class="pm-onoff-txt" id="pm-transparent-state"></span>
+          <button type="button" class="pm-switch" id="pm-transparent-toggle" role="switch" aria-checked="false" aria-label="Transparent at checkout" data-i18n-aria-label="Transparent at checkout" onclick="pmToggle('transparent', this)"><i></i></button>
+        </label>
       </header>
+      <p class="pm-desc" data-i18n="Works with any Firo wallet. Each order gets a new address.">Works with any Firo wallet. Each order gets a new address.</p>
 
       <div id="xp-empty">
         <label class="flabel" for="xp-input" data-i18n="Wallet xpub">Wallet xpub</label>
         <textarea id="xp-input" class="finput pm-input" rows="3" spellcheck="false" autocomplete="off" placeholder="xpub6…"></textarea>
-        <div class="pm-hint" data-i18n="Wallet: Settings → Wallet xpub">Wallet: Settings → Wallet xpub</div>
+        <div class="pm-hint" data-i18n="Find it in your wallet: Settings → Wallet xpub">Find it in your wallet: Settings → Wallet xpub</div>
         <div id="xp-preview" class="xp-preview" style="display:none"></div>
         <div class="pm-actions">
           <button class="btn btn-o pm-btn" id="xp-check-btn" onclick="xpPreview()" data-i18n="Check">Check</button>
@@ -977,19 +1002,26 @@ html[data-theme="light"] #sb-profile-popup{
       </div>
 
       <div id="xp-connected" style="display:none">
-        <div class="pm-status"><span class="pm-dot"></span><span data-i18n="Connected">Connected</span><span class="pm-meta" id="xp-net"></span></div>
-        <div class="pm-kv"><span data-i18n="First address">First address</span><code id="xp-first"></code></div>
-        <div class="pm-kv"><span data-i18n="Addresses used">Addresses used</span><b id="xp-used"></b></div>
-        <button class="pm-remove" onclick="xpDisconnect()" data-i18n="Remove">Remove</button>
+        <dl class="pm-rows">
+          <div><dt data-i18n="Wallet">Wallet</dt><dd><span class="pm-ok"><span class="pm-dot"></span><span data-i18n="Connected">Connected</span></span></dd></div>
+          <div><dt data-i18n="Network">Network</dt><dd id="xp-net">Mainnet</dd></div>
+          <div><dt data-i18n="First address">First address</dt><dd class="pm-addr"><code id="xp-first" data-no-i18n></code><button type="button" class="pm-copy" id="xp-first-copy" aria-label="Copy" data-i18n-aria-label="Copy">{{ icon('copy', 'ico') }}</button></dd></div>
+          <div><dt data-i18n="Addresses used">Addresses used</dt><dd id="xp-used">0</dd></div>
+        </dl>
+        <p class="pm-offnote" data-i18n="Off: customers can't pick Transparent right now.">Off: customers can't pick Transparent right now.</p>
+        <button type="button" class="pm-remove" onclick="xpDisconnect()" data-i18n="Disconnect xpub">Disconnect xpub</button>
       </div>
     </section>
   </div>
 
   <div class="pm-default" id="pm-default" style="display:none">
-    <span data-i18n="Show first at checkout">Show first at checkout</span>
-    <div class="pm-seg" role="radiogroup">
-      <button type="button" data-pm-default="spark" onclick="pmDefault('spark')" data-no-i18n>Spark</button>
-      <button type="button" data-pm-default="transparent" onclick="pmDefault('transparent')" data-i18n="Transparent">Transparent</button>
+    <div>
+      <div class="pm-default-t" data-i18n="Shown first at checkout">Shown first at checkout</div>
+      <div class="pm-default-s" data-i18n="Customers can still switch to the other one.">Customers can still switch to the other one.</div>
+    </div>
+    <div class="pm-seg" role="radiogroup" aria-label="Shown first at checkout" data-i18n-aria-label="Shown first at checkout">
+      <button type="button" role="radio" data-pm-default="spark" onclick="pmDefault('spark')" data-no-i18n>Spark</button>
+      <button type="button" role="radio" data-pm-default="transparent" onclick="pmDefault('transparent')" data-i18n="Transparent">Transparent</button>
     </div>
   </div>
 
@@ -1075,20 +1107,7 @@ html[data-theme="light"] #sb-profile-popup{
     </div>
   </div>
 
-  <div class="card">
-    <h3 style="margin-bottom:16px" data-i18n="Webhook Events">Webhook Events</h3>
-    <div class="ev-grid">
-      <div class="ev"><code>payment.confirmed</code><span data-i18n="Payment received and confirmed on-chain.">Payment received and confirmed on-chain.</span></div>
-      <div class="ev"><code>payment.cancelled</code><span data-i18n="Buyer cancelled the checkout.">Buyer cancelled the checkout.</span></div>
-      <div class="ev"><code>payment.expired</code><span data-i18n="Payment window expired without confirmation.">Payment window expired without confirmation.</span></div>
-      <div class="ev"><code>payment.refunded</code><span data-i18n="A refund was recorded.">A refund was recorded.</span></div>
-    </div>
-    <div class="ev-note">
-      <b data-i18n="Verifying signatures">Verifying signatures</b>
-      <code>signature = HMAC-SHA256(sorted_compact_json, webhook_secret)</code>
-      <code><span data-i18n="Header:">Header:</span> X-FiroGate-Signature: {signature}</code>
-    </div>
-  </div>
+  <p class="wh-docs"><span data-i18n="Webhook events and how to check signatures are in the docs.">Webhook events and how to check signatures are in the docs.</span> <a href="/docs/webhooks" target="_blank" rel="noopener" data-i18n="Open webhook docs">Open webhook docs</a></p>
 </div>
 
 <div id="modal-create-key" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:none;-webkit-backdrop-filter:none;z-index:9000;align-items:center;justify-content:center;padding:20px">
@@ -1188,6 +1207,12 @@ html[data-theme="light"] #sb-profile-popup{
   <div class="ph ph-stack">
     <div class="ph-title"><div><h2 data-i18n="Payments">Payments</h2></div></div>
     <div class="ph-actions">
+      <label class="pays-find" for="pays-search">
+        {{ icon('search', 'ico') }}
+        <input id="pays-search" type="text" inputmode="search" autocomplete="off" spellcheck="false" maxlength="128"
+               placeholder="Search ID, TxID, address…" data-i18n-placeholder="Search ID, TxID, address…">
+        <button type="button" id="pays-search-clear" hidden aria-label="Clear search" data-i18n-aria-label="Clear search">{{ icon('x', 'ico') }}</button>
+      </label>
       <select id="pay-filter" class="finput fselect" style="width:150px" onchange="loadPays()">
         <option value="" data-i18n="All statuses">All statuses</option>
         <option value="pending" data-i18n="Pending">Pending</option>
@@ -1211,14 +1236,14 @@ html[data-theme="light"] #sb-profile-popup{
       </select>
     </div>
   </div>
-  <input id="pays-search" type="hidden" value="">
+  
   <div class="date-chip" id="pays-date-chip" style="display:none"><b data-no-i18n></b><button type="button" onclick="clearPaysDate()" aria-label="Clear" data-i18n-aria-label="Clear">{{ icon('x', 'ico') }}</button></div>
   <div class="card">
     <div class="pdt" id="pays-dt">
       <div class="pdt-head pdt-6">
         <button class="pdt-cb" id="paysAllCb" aria-label="Select all" data-i18n-aria-label="Select all"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg></button>
         <button class="pdt-sort pdt-hide-mobile" data-k="id"><span data-i18n="ID">ID</span><span class="arr">↑</span></button>
-        <button class="pdt-sort pdt-hide-mobile" data-k="order"><span data-i18n="Order">Order</span><span class="arr">↑</span></button>
+        <button class="pdt-sort" data-k="order"><span data-i18n="Order">Order</span><span class="arr">↑</span></button>
         <button class="pdt-sort" data-k="amt"><span data-i18n="Amount">Amount</span><span class="arr">↑</span></button>
         <span data-i18n="Status">Status</span>
         <button class="pdt-sort pdt-hide-mobile" data-k="date"><span data-i18n="Date">Date</span><span class="arr">↑</span></button>
@@ -1229,11 +1254,12 @@ html[data-theme="light"] #sb-profile-popup{
         <button id="paysExport" data-i18n="Export CSV">Export CSV</button>
       </div>
     </div>
-    <div id="pays-pagination" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0;flex-wrap:wrap">
-      <span id="pays-range" style="font-size:.84rem;color:var(--t3)"></span>
-      <div style="display:flex;gap:6px">
-        <button id="pays-prev" class="btn btn-o btn-sm" onclick="_paysPrevPage()" disabled data-i18n="Previous">Previous</button>
-        <button id="pays-next" class="btn btn-o btn-sm" onclick="_paysNextPage()" disabled data-i18n="Next">Next</button>
+    <div id="pays-pagination" class="pager">
+      <span id="pays-range" class="pager-range"></span>
+      <div class="pager-nav">
+        <button id="pays-prev" class="pager-btn" onclick="_paysPrevPage()" disabled aria-label="Previous" data-i18n-aria-label="Previous">{{ icon('chevron-left', 'ico') }}</button>
+        <div id="pays-pages" class="pager-pages"></div>
+        <button id="pays-next" class="pager-btn" onclick="_paysNextPage()" disabled aria-label="Next" data-i18n-aria-label="Next">{{ icon('chevron-right', 'ico') }}</button>
       </div>
     </div>
   </div>
@@ -1308,7 +1334,7 @@ html[data-theme="light"] #sb-profile-popup{
           <label class="flabel" style="margin:0" data-i18n="Checkout Layout">Checkout Layout</label>
         </div>
 
-        <div id="layout-picker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px">
+        <div id="layout-picker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px">
           <div class="skel-block" style="aspect-ratio:3/4;border-radius:10px"></div>
           <div class="skel-block" style="aspect-ratio:3/4;border-radius:10px"></div>
           <div class="skel-block" style="aspect-ratio:3/4;border-radius:10px"></div>
@@ -1601,6 +1627,65 @@ html[data-theme="light"] #sb-profile-popup{
   <div class="card" style="padding:0;overflow:hidden">
     <div id="rc-list"><div class="empty-state"><div class="es-hint" data-i18n="Loading…">Loading…</div></div></div>
   </div>
+</div>
+
+<div id="t-mints" class="tab" style="display:none">
+  <div class="ph ph-stack">
+    <div class="ph-title"><div><h2 data-i18n="Spark mints">Spark mints</h2><p class="ph-sub" data-i18n="What happened to transparent payments after they arrived.">What happened to transparent payments after they arrived.</p></div></div>
+    <div class="ph-actions">
+      <select id="mnt-filter" class="finput fselect" style="width:190px" onchange="_mntOffset=0;loadMints()">
+        <option value="" data-i18n="All">All</option>
+        <option value="not_minted" data-i18n="Not minted">Not minted</option>
+        <option value="mint_unconfirmed" data-i18n="Mint seen">Mint seen</option>
+        <option value="minted_verified" data-i18n="Minted, key match">Minted, key match</option>
+        <option value="partly_minted" data-i18n="Partly minted">Partly minted</option>
+        <option value="mint_unverified" data-i18n="Minted, no key match">Minted, no key match</option>
+        <option value="spent_without_mint" data-i18n="Spent, no mint">Spent, no mint</option>
+        <option value="payment_unconfirmed" data-i18n="Payment confirming">Payment confirming</option>
+      </select>
+    </div>
+  </div>
+
+  <section class="mt-sec">
+    <header class="sec-head">
+      <h3 data-i18n="Mint check">Mint check</h3>
+      <label class="mnt-switch" title="Check Spark mints" data-i18n-title="Check Spark mints">
+        <input type="checkbox" id="mnt-toggle" onchange="mintCheckSet(this.checked)">
+        <span id="mnt-slider" class="mnt-slider"></span>
+      </label>
+    </header>
+    <dl class="kv" id="mnt-kv-status"></dl>
+  </section>
+
+  <section class="mt-sec">
+    <header class="sec-head"><h3 data-i18n="Totals">Totals</h3></header>
+    <dl class="kv" id="mnt-kv-totals"></dl>
+  </section>
+
+  <section class="mt-sec">
+    <header class="sec-head"><h3 data-i18n="Payments">Payments</h3></header>
+    <div id="mnt-list" class="plist"><div class="empty-state"><div class="es-hint" data-i18n="Loading…">Loading…</div></div></div>
+    <div id="mnt-pagination" class="pager" style="display:none">
+      <span id="mnt-range" class="pager-range"></span>
+      <div class="pager-nav">
+        <button id="mnt-prev" class="pager-btn" onclick="_mntGo(-1)" disabled aria-label="Previous" data-i18n-aria-label="Previous">{{ icon('chevron-left', 'ico') }}</button>
+        <div id="mnt-pages" class="pager-pages"></div>
+        <button id="mnt-next" class="pager-btn" onclick="_mntGo(1)" disabled aria-label="Next" data-i18n-aria-label="Next">{{ icon('chevron-right', 'ico') }}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-sec mnt-help">
+    <header class="sec-head"><h3 data-i18n="How it works">How it works</h3></header>
+    <ol class="mnt-steps">
+      <li data-i18n="A customer pays an invoice to a transparent address.">A customer pays an invoice to a transparent address.</li>
+      <li data-i18n="You mint the coins to Spark in your own wallet. In Stack Wallet or Campfire, open the wallet and tap Privatize funds.">You mint the coins to Spark in your own wallet. In Stack Wallet or Campfire, open the wallet and tap Privatize funds.</li>
+      <li data-i18n="FiroGate finds the mint by the exact coins it spent and checks the new Spark coin with your view key.">FiroGate finds the mint by the exact coins it spent and checks the new Spark coin with your view key.</li>
+    </ol>
+    <p class="mnt-note" data-i18n="Use one wallet for both your xpub and your Spark view key. A mint to a different wallet shows as no key match.">Use one wallet for both your xpub and your Spark view key. A mint to a different wallet shows as no key match.</p>
+    <p class="mnt-note" data-i18n="A key match shows the coin went to your connected Spark wallet. It does not prove who holds the spend key. A mint's amount and its transparent inputs stay public.">A key match shows the coin went to your connected Spark wallet. It does not prove who holds the spend key. A mint's amount and its transparent inputs stay public.</p>
+    <p class="mnt-note" data-i18n="FiroGate never holds your keys and never mints for you.">FiroGate never holds your keys and never mints for you.</p>
+  </section>
 </div>
 
 <div id="t-account" class="tab" style="display:none">
@@ -2122,10 +2207,6 @@ function syncProfileUI(d) {
   if (_displayName === 'Payment Gateway' && window.t) _displayName = window.t('Payment Gateway');
   document.getElementById('sb-uname').textContent = _displayName;
   { const _m = document.getElementById('sb-popup-mail'); if (_m) _m.textContent = _profileIdentLine(d); }
-  {
-    const _pwNode = document.querySelector('[data-ni-node="account-password"]');
-    if (_pwNode) _pwNode.style.display = d.auth_provider === 'account_number' ? 'none' : '';
-  }
   { const _u = document.getElementById('sb-popup-uname'); if (_u && _displayName) _u.textContent = _displayName; }
 
   ['ov-left', 'ov-balance', 'ov-earned'].forEach(function(id) {
@@ -2396,7 +2477,8 @@ function secTab(id) {
   const parentGroup = document.querySelector('[data-ni-node="' + parentNode + '"]');
   if (parentGroup) {
     parentGroup.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
-    const childNode = parentGroup.querySelector('[data-ni-node="' + parentNode + '-' + id + '"] .ni');
+    const childKey = (id === 'password' || id === 'tfa') ? 'security' : (id === 'appname' || id === 'notify' || id === 'privacy') ? 'general' : id;
+    const childNode = parentGroup.querySelector('[data-ni-node="' + parentNode + '-' + childKey + '"] .ni');
     if (childNode) childNode.classList.add('active');
     else document.getElementById(parentBtnId)?.classList.add('active');
   }
@@ -2422,9 +2504,11 @@ async function loadSparkStatus() {
     empty.style.display = 'none';
     conn.style.display  = 'block';
     const net = document.getElementById('spark-network');
-    if (net) net.textContent = r.network || 'testnet';
+    if (net) net.textContent = _ft((r.network || 'testnet') === 'testnet' ? 'Testnet' : 'Mainnet');
     const suf = document.getElementById('spark-key-suffix');
-    if (suf) suf.textContent = r.view_key_suffix ? ' · ••••' + r.view_key_suffix : '';
+    if (suf) suf.textContent = r.view_key_suffix ? '••••' + r.view_key_suffix : '—';
+    const since = document.getElementById('spark-since');
+    if (since) since.textContent = r.connected_at ? _fgDay(r.connected_at.slice(0, 10), { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
   } else {
     empty.style.display = 'block';
     conn.style.display  = 'none';
@@ -2465,7 +2549,7 @@ async function connectSparkViewKey() {
 }
 
 async function disconnectSpark() {
-  const _confirmMsg = window.t ? window.t('Remove Spark? Open orders still work.') : 'Remove Spark? Open orders still work.';
+  const _confirmMsg = _ft('Disconnect Spark? Customers can no longer pay with Spark. Orders already open still work.');
   if (!confirm(_confirmMsg)) return;
   try {
     await API.post('/spark/disconnect', {});
@@ -2516,6 +2600,7 @@ function go(name, sbId, mobId) {
   if (name === 'wallet') { loadSparkStatus(); loadXpubStatus(); }
   if (name === 'api')  { loadApiTab(); }
   if (name === 'recurring') { loadRecurring(); }
+  if (name === 'mints') { loadMints(); }
 
   if (name === 'analytics') {
     requestAnimationFrame(function() { loadUserAnalytics(); });
@@ -2537,6 +2622,7 @@ function go(name, sbId, mobId) {
     account:   '/account',
     analytics: '/analytics',
     recurring: '/recurring',
+    mints:     '/mints',
     wallet:    '/wallet',
   } : {
     home:      '/dashboard/home',
@@ -2548,6 +2634,7 @@ function go(name, sbId, mobId) {
     account:   '/dashboard/account',
     analytics: '/dashboard/analytics',
     recurring: '/dashboard/recurring',
+    mints:     '/dashboard/mints',
     wallet:    '/dashboard/wallet',
   };
   if (!_routeSilent) { try { history.pushState(null, '', pathMap[name] || (_onDashboardSubdomain ? '/' : '/dashboard')); } catch(e) {} }
@@ -2913,7 +3000,7 @@ async function loadRecentPays() {
     rowHtml: (p, sel, exp) => `
       <div class="pdt-row pdt-4${sel?' sel':''}${exp?' exp':''}" data-id="${escHtml(p.payment_id)}">
         <button class="pdt-cb${sel?' on':''}" data-cb="${escHtml(p.payment_id)}"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg></button>
-        <span style="font-size:.8rem">${p.order_id ? escHtml(fmtOrderId(p.order_id)) : '<span class="pdt-mono">'+truncate(p.payment_id,10)+'</span>'}</span>
+        <span class="pdt-order" data-tip="${escHtml(p.order_id || p.payment_id)}">${p.order_id ? escHtml(fmtOrderId(p.order_id)) : '<span class="pdt-mono">'+truncate(p.payment_id,10)+'</span>'}</span>
         <span class="pdt-amt">${fmtFiro(p.amount_firo)}</span>
         <span>${badge(p.status)}${refundTag(p)}</span>
         <span class="pdt-hide-mobile" style="font-size:.75rem;color:var(--t3)">${fmtDate(p.created_at)}</span>
@@ -2982,10 +3069,33 @@ function _paysRenderPagination() {
   } else {
     const from = _paysOffset + 1;
     const to = Math.min(_paysOffset + size, _paysTotal);
-    rangeEl.textContent = from + '–' + to + ' ' + (window.t ? window.t('of') : 'of') + ' ' + _paysTotal;
+    rangeEl.textContent = from + '–' + to + ' ' + (window.t ? window.t('of') : 'of') + ' ' + _paysTotal.toLocaleString('en-US') + ' ' + (window.t ? window.t('payments') : 'payments');
   }
   if (prevBtn) prevBtn.disabled = _paysOffset <= 0;
   if (nextBtn) nextBtn.disabled = _paysOffset + size >= _paysTotal;
+  const pagesEl = document.getElementById('pays-pages');
+  if (pagesEl) {
+    const pages = Math.max(1, Math.ceil(_paysTotal / size));
+    const cur = Math.floor(_paysOffset / size) + 1;
+    const want = new Set([1, pages, cur - 1, cur, cur + 1]);
+    let html = '', last = 0;
+    for (let i = 1; i <= pages; i++) {
+      if (!want.has(i)) continue;
+      if (i - last > 1) html += '<span class="pager-gap">…</span>';
+      html += '<button type="button" class="pager-btn' + (i === cur ? ' on' : '') + '" onclick="_paysGoPage(' + i + ')"' + (i === cur ? ' aria-current="page"' : '') + '>' + i + '</button>';
+      last = i;
+    }
+    pagesEl.innerHTML = _paysTotal > size ? html : '';
+  }
+  const pager = document.getElementById('pays-pagination');
+  if (pager) pager.style.display = _paysTotal ? '' : 'none';
+}
+
+function _paysGoPage(n) {
+  _paysOffset = Math.max(0, (n - 1) * _paysPageSize());
+  loadPays();
+  const t = document.getElementById('t-pays');
+  if (t) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function loadPays(overrideSearch) {
@@ -3026,8 +3136,8 @@ async function loadPays(overrideSearch) {
     rowHtml: (p, sel, exp) => `
       <div class="pdt-row pdt-6${sel?' sel':''}${exp?' exp':''}" data-id="${escHtml(p.payment_id)}">
         <button class="pdt-cb${sel?' on':''}" data-cb="${escHtml(p.payment_id)}"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg></button>
-        <span class="pdt-mono pdt-hide-mobile">${truncate(p.payment_id,10)}</span>
-        <span class="pdt-hide-mobile" style="font-size:.8rem">${p.order_id ? escHtml(fmtOrderId(p.order_id)) : '<span style="color:var(--t3)">—</span>'}</span>
+        <span class="pdt-mono pdt-hide-mobile" data-tip="${escHtml(p.payment_id)}">${truncate(p.payment_id,10)}</span>
+        <span class="pdt-order" data-tip="${escHtml(p.order_id || p.payment_id)}">${p.order_id ? escHtml(fmtOrderId(p.order_id)) : '<span class="pdt-mono">' + truncate(p.payment_id,10) + '</span>'}</span>
         <span class="pdt-amt">${fmtFiro(p.amount_firo)}</span>
         <span>${badge(p.status)}${refundTag(p)}</span>
         <span class="pdt-hide-mobile" style="font-size:.75rem;color:var(--t3)">${fmtDate(p.created_at)}</span>
@@ -3377,9 +3487,7 @@ function dsOpen() {
   document.getElementById('ds-overlay').classList.add('open');
   const q = document.getElementById('ds-q');
   q.value = '';
-  document.getElementById('ds-results').innerHTML = '';
-  _dsActive = -1;
-  _dsItems  = [];
+  _dsHint();
   setTimeout(() => q.focus(), 60);
 }
 
@@ -3388,43 +3496,47 @@ function dsClose() {
   _dsActive = -1;
 }
 
-function _dsStatusColor(s) {
-  return {confirmed:'#4ade80',confirming:'#60a5fa',pending:'#F5A524',expired:'#6b7280',failed:'#ef4444',cancelled:'#ef4444'}[s] || '#6b7280';
+var _dsSeq = 0, _dsTerm = '';
+
+function _dsLabel(m) {
+  return _ft({ id: 'Payment ID', txid: 'TxID', order: 'Order', address: 'Address', email: 'Email', amount: 'Amount', date: 'Date', link: 'Payment link' }[m] || m);
 }
 
-function _dsMatchLabel(m) {
-  var label = {txid:'TxID',order:'Order ID',id:'Payment ID'}[m] || m;
-  return window.t ? window.t(label) : label;
+function _dsMark(value, term) {
+  var v = String(value || ''), i = v.toLowerCase().indexOf(String(term || '').toLowerCase());
+  if (!term || i < 0) return escHtml(truncate(v, 34));
+  var start = Math.max(0, i - 12), end = Math.min(v.length, i + term.length + 12);
+  return (start > 0 ? '…' : '') + escHtml(v.slice(start, i)) + '<mark>' + escHtml(v.slice(i, i + term.length)) + '</mark>' +
+    escHtml(v.slice(i + term.length, end)) + (end < v.length ? '…' : '');
+}
+
+function _dsHint(msg) {
+  document.getElementById('ds-results').innerHTML = '<div class="ds-empty">' + escHtml(msg ||
+    _ft('Search by payment ID, TxID, address, order, email or amount. A few characters are enough.')) + '</div>';
+  _dsItems = []; _dsActive = -1;
 }
 
 function _dsRender(items) {
   const box = document.getElementById('ds-results');
   _dsItems = items;
-  _dsActive = -1;
-  if (!items.length) {
-    box.innerHTML = '<div class="ds-empty">' + (window.t ? window.t('No payments found for that search.') : 'No payments found for that search.') + '</div>';
-    return;
-  }
-  box.innerHTML = items.map((it, i) => {
-    const col  = _dsStatusColor(it.status);
-    const amt  = it.amount_firo != null ? fmtFiro(it.amount_firo) + ' FIRO' : '—';
-    const date = it.created_at ? new Date(it.created_at).toLocaleDateString() : '—';
-    const sub  = (it.order_id ? (window.t ? window.t('Order:') : 'Order:') + ' ' + fmtOrderId(it.order_id) : '') || it.payment_id;
-    const tag  = _mrEsc(_dsMatchLabel(it.match_on));
-    return `<div class="ds-item" role="option" data-idx="${i}" onclick="dsSelect(${i})">
-      <div class="ds-item-icon" style="background:${col}18;color:${col}">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      </div>
-      <div class="ds-item-body">
-        <div class="ds-item-title">${_mrEsc(it.txid || it.payment_id)}</div>
-        <div class="ds-item-sub"><span style="color:${col};font-size:.65rem;font-weight:700;margin-inline-end:5px">${_mrEsc(it.status)}</span>${_mrEsc(sub)} <span style="color:var(--t4);font-size:.65rem;margin-inline-start:4px">[${tag}]</span></div>
-      </div>
-      <div class="ds-item-meta">
-        <div class="ds-item-amount">${_mrEsc(amt)}</div>
-        <div class="ds-item-date">${_mrEsc(date)}</div>
-      </div>
-    </div>`;
-  }).join('');
+  _dsActive = items.length ? 0 : -1;
+  if (!items.length) { _dsHint(_ft('No payments match that.')); return; }
+  box.innerHTML = items.map(function (it, i) {
+    var title = it.type === 'link' ? it.title : it.order_id ? fmtOrderId(it.order_id) : _ft('Payment') + ' ' + truncate(it.payment_id, 10);
+    var amt = it.amount_firo != null ? fmtFiro(it.amount_firo) + ' FIRO' : '';
+    var date = it.created_at ? fmtDate(it.created_at) : '';
+    return '<div class="ds-item' + (i === 0 ? ' ds-active' : '') + '" role="option" data-idx="' + i + '" onclick="dsSelect(' + i + ')">' +
+      '<div class="ds-item-body">' +
+        '<div class="ds-item-title">' + escHtml(title) + '</div>' +
+        '<div class="ds-item-sub"><span class="ds-tag">' + escHtml(_dsLabel(it.match_on)) + '</span><span class="ds-val" data-no-i18n>' + _dsMark(it.match_value, _dsTerm) + '</span></div>' +
+      '</div>' +
+      '<div class="ds-item-meta">' +
+        '<div class="ds-item-amount" data-no-i18n>' + escHtml(amt) + '</div>' +
+        '<div class="ds-item-row">' + (it.type === 'link' ? '<span class="ds-tag">' + escHtml(_ft(it.status === 'active' ? 'Active' : 'Off')) + '</span>' : badge(it.status)) + '<span class="ds-item-date">' + escHtml(date) + '</span></div>' +
+      '</div>' +
+    '</div>';
+  }).join('') + '<div class="ds-item ds-all" role="option" data-idx="' + items.length + '" onclick="dsSelect(' + items.length + ')"><div class="ds-item-body"><div class="ds-item-title">' + escHtml(_ft('See all matching payments')) + '</div></div></div>';
+  _dsItems = items.concat([{ type: 'all' }]);
 }
 
 function _dsSetActive(i) {
@@ -3441,11 +3553,18 @@ function dsSelect(i) {
   const it = _dsItems[i];
   if (!it) return;
   dsClose();
-  const term = it.txid || it.payment_id;
-  const hidden = document.getElementById('pays-search');
-  if (hidden) hidden.value = term;
-  go('pays','sb-pays','mb-pays');
-  setTimeout(() => loadPays(term), 180);
+  if (it.type === 'all') {
+    var ps = document.getElementById('pays-search');
+    if (ps) ps.value = _dsTerm;
+    var pc = document.getElementById('pays-search-clear');
+    if (pc) pc.hidden = !_dsTerm;
+    _paysOffset = 0;
+    go('pays', 'sb-pays', 'mb-pays');
+    setTimeout(function () { loadPays(); }, 60);
+    return;
+  }
+  if (it.type === 'link') { if (typeof openPaymentLinks === 'function') openPaymentLinks(); return; }
+  openPayment(it.payment_id);
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -3456,28 +3575,40 @@ document.addEventListener('DOMContentLoaded', function() {
   q.addEventListener('input', function() {
     clearTimeout(_dsTimer);
     const val = this.value.trim();
-    if (!val || val.length < 2) {
-      document.getElementById('ds-results').innerHTML = '';
-      _dsItems = []; _dsActive = -1;
-      return;
-    }
+    const seq = ++_dsSeq;
+    if (val.length < 2) { _dsHint(); return; }
     _dsTimer = setTimeout(async () => {
+      document.getElementById('ds-results').setAttribute('aria-busy', 'true');
       const r = await API.get('/api/payments/search?q=' + encodeURIComponent(val));
+      if (seq !== _dsSeq) return;
+      document.getElementById('ds-results').removeAttribute('aria-busy');
+      _dsTerm = val;
       if (Array.isArray(r)) _dsRender(r);
-    }, 280);
+      else _dsHint(_ft('Search is not available right now.'));
+    }, 220);
   });
 
   q.addEventListener('keydown', function(e) {
     const len = _dsItems.length;
-    if (e.key === 'ArrowDown') { e.preventDefault(); _dsSetActive((_dsActive + 1) % len); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); _dsSetActive((_dsActive - 1 + len) % len); }
-    else if (e.key === 'Enter' && _dsActive >= 0) { e.preventDefault(); dsSelect(_dsActive); }
+    if (e.key === 'ArrowDown' && len) { e.preventDefault(); _dsSetActive((_dsActive + 1) % len); }
+    else if (e.key === 'ArrowUp' && len) { e.preventDefault(); _dsSetActive((_dsActive - 1 + len) % len); }
+    else if (e.key === 'Enter' && len) { e.preventDefault(); dsSelect(_dsActive >= 0 ? _dsActive : 0); }
     else if (e.key === 'Escape') { dsClose(); }
   });
 
   ov.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') dsClose();
   });
+
+  const ps = document.getElementById('pays-search');
+  const pc = document.getElementById('pays-search-clear');
+  if (ps) {
+    let t;
+    const run = function () { if (pc) pc.hidden = !ps.value; _paysOffset = 0; loadPays(); };
+    ps.addEventListener('input', function () { clearTimeout(t); t = setTimeout(run, 300); });
+    ps.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ps.value) { ps.value = ''; run(); } });
+    if (pc) pc.addEventListener('click', function () { ps.value = ''; run(); ps.focus(); });
+  }
 });
 
 document.addEventListener('keydown', function(e) {
@@ -3868,6 +3999,7 @@ loadAll().then(() => {
     'account':   ['account',   'sb-account',   null],
     'analytics': ['analytics', 'sb-analytics', null],
     'recurring': ['recurring', 'sb-recurring', null],
+    'mints':     ['mints',     'sb-mints',     null],
   };
 
   const _onDashboardSubdomain = (
@@ -3881,7 +4013,7 @@ loadAll().then(() => {
     const slugToTab = {
       '': 'home', 'home': 'home', 'api': 'api',
       'payments': 'payments', 'wallet': 'wallet',
-      'security': 'security', 'account': 'account', 'analytics': 'analytics', 'recurring': 'recurring',
+      'security': 'security', 'account': 'account', 'analytics': 'analytics', 'recurring': 'recurring', 'mints': 'mints',
     };
     serverTab = slugToTab[slug] || 'home';
   } else {
@@ -3890,7 +4022,7 @@ loadAll().then(() => {
 
   const legacyHash = window.location.hash.replace('#', '');
   const legacyHashMap = { sec:'security', account:'account', api:'api', pays:'payments',
-    wallet:'wallet', home:'home', analytics:'analytics', recurring:'recurring' };
+    wallet:'wallet', home:'home', analytics:'analytics', recurring:'recurring', mints:'mints' };
 
   const _qsTab = new URLSearchParams(window.location.search).get('tab');
   const _qsTabMapped = _qsTab && legacyHashMap[_qsTab] ? legacyHashMap[_qsTab] : null;
@@ -3923,6 +4055,137 @@ loadAll().then(() => {
 
 
 function _ft(x){ return window.t ? window.t(x) : x; }
+
+var MNT_STATES = {
+  payment_unconfirmed: ['b-confirming', 'Payment confirming', "The customer's payment is not in a block yet."],
+  not_minted:          ['b-pending',    'Not minted', 'Still transparent. Mint it to Spark from your wallet.'],
+  mint_unconfirmed:    ['b-confirming', 'Mint seen', 'A mint spent this payment. Waiting for a block.'],
+  minted_verified:     ['b-confirmed',  'Minted, key match', 'A mint spent this payment and your Spark view key matched the new coin.'],
+  partly_minted:       ['b-cancelled',  'Partly minted', 'Only part was minted. The rest is still transparent.'],
+  mint_unverified:     ['b-failed',     'Minted, no key match', 'A mint spent this payment, but your view key did not match the new coin. Check you used the same wallet.'],
+  spent_without_mint:  ['b-expired',    'Spent, no mint', 'This payment was sent on without a Spark mint.']
+};
+function _mntPill(state) {
+  var s = MNT_STATES[state] || ['b-inactive', state, ''];
+  return '<span class="badge ' + s[0] + '" data-tip="' + escHtml(_ft(s[2])) + '">' + escHtml(_ft(s[1])) + '</span>';
+}
+function _mntAmt(sats) { return '<span data-no-i18n>' + escHtml(_fgAmt((sats || 0) / 1e8)) + ' FIRO</span>'; }
+function _mntSyncToggle(on) {
+  var t = document.getElementById('mnt-toggle');
+  if (t) t.checked = !!on;
+}
+var _mntOffset = 0, _mntTotal = 0, MNT_PAGE = 25;
+function _mntRenderStatus(s) {
+  _mntSyncToggle(s.check_enabled);
+  var yes = function (ok, a, b) { return escHtml(_ft(ok ? a : b)); };
+  var node = s.node_ready === true ? _ft('Ready') : s.node_ready === false ? _ft('Needs addressindex=1 and txindex=1') : _ft('Not checked yet');
+  var st = '';
+  st += _pvRow('Wallet xpub', yes(s.xpub_connected, 'Connected', 'Not connected'));
+  st += _pvRow('Spark view key', yes(s.view_key_connected, 'Connected', 'Not connected'));
+  st += _pvRow('Node', escHtml(node));
+  if (s.checked_at) st += _pvRow('Last check', '<span data-no-i18n>' + escHtml(fmtDate(s.checked_at)) + '</span>');
+  document.getElementById('mnt-kv-status').innerHTML = st;
+  var c = s.counts || {};
+  var n = function (k) { return '<span data-no-i18n>' + (c[k] || 0) + '</span>'; };
+  var tt = '';
+  tt += _pvRow('Received (transparent)', _mntAmt(s.received_sats));
+  tt += _pvRow('Minted, key match', _mntAmt(s.minted_verified_sats));
+  tt += _pvRow('Mint fees', _mntAmt(s.fee_sats));
+  tt += _pvRow('Not minted', n('not_minted'));
+  if (c.partly_minted) tt += _pvRow('Partly minted', n('partly_minted'));
+  if (c.mint_unverified) tt += _pvRow('Minted, no key match', n('mint_unverified'));
+  if (c.spent_without_mint) tt += _pvRow('Spent, no mint', n('spent_without_mint'));
+  document.getElementById('mnt-kv-totals').innerHTML = tt;
+}
+function _mntRenderPager() {
+  var pager = document.getElementById('mnt-pagination');
+  if (!pager) return;
+  pager.style.display = _mntTotal > 0 ? '' : 'none';
+  var to = Math.min(_mntOffset + MNT_PAGE, _mntTotal);
+  document.getElementById('mnt-range').textContent = _mntTotal ? (_mntOffset + 1) + '–' + to + ' ' + _ft('of') + ' ' + _mntTotal.toLocaleString('en-US') : '';
+  document.getElementById('mnt-prev').disabled = _mntOffset <= 0;
+  document.getElementById('mnt-next').disabled = _mntOffset + MNT_PAGE >= _mntTotal;
+  var pages = Math.max(1, Math.ceil(_mntTotal / MNT_PAGE)), cur = Math.floor(_mntOffset / MNT_PAGE) + 1;
+  var want = new Set([1, pages, cur - 1, cur, cur + 1]), html = '', last = 0;
+  for (var i = 1; i <= pages; i++) {
+    if (!want.has(i)) continue;
+    if (i - last > 1) html += '<span class="pager-gap">…</span>';
+    html += '<button type="button" class="pager-btn' + (i === cur ? ' on' : '') + '" onclick="_mntPage(' + i + ')"' + (i === cur ? ' aria-current="page"' : '') + '>' + i + '</button>';
+    last = i;
+  }
+  document.getElementById('mnt-pages').innerHTML = _mntTotal > MNT_PAGE ? html : '';
+}
+function _mntGo(dir) { _mntOffset = Math.max(0, _mntOffset + dir * MNT_PAGE); loadMints(); }
+function _mntPage(p) { _mntOffset = (p - 1) * MNT_PAGE; loadMints(); }
+async function loadMints() {
+  var st = await API.get('/api/spark-mints/status');
+  if (st && !st.error) _mntRenderStatus(st);
+  var f = document.getElementById('mnt-filter');
+  var state = f ? f.value : '';
+  var d = await API.get('/api/spark-mints/inputs?offset=' + _mntOffset + '&limit=' + MNT_PAGE + (state ? '&state=' + encodeURIComponent(state) : ''));
+  var box = document.getElementById('mnt-list');
+  if (!box) return;
+  if (!d || d.error) {
+    box.innerHTML = '<div class="empty-state"><div class="es-title">' + escHtml(_ft('Could not load.')) + '</div></div>';
+    return;
+  }
+  _mntTotal = d.total || 0;
+  if (!d.items.length) {
+    box.innerHTML = '<div class="empty-state"><div class="es-title">' + escHtml(_ft('Nothing here yet.')) + '</div><div class="es-hint">' + escHtml(_ft('Transparent payments show up here when they arrive.')) + '</div></div>';
+  } else {
+    box.innerHTML = d.items.map(function (r) {
+      var sub = r.mint_txid ? _ft('Mint') + ' ' + truncate(r.mint_txid, 14) : truncate(r.txid, 14) + ':' + r.vout;
+      return '<button type="button" class="pl-row" data-pay="' + escHtml(r.payment_id) + '"><span class="pl-row-main"><b data-no-i18n>' +
+        escHtml(r.order_id ? fmtOrderId(r.order_id) : truncate(r.payment_id, 14)) + '</b><small data-no-i18n>' + escHtml(sub) + '</small></span>' +
+        '<span class="pl-row-amt">' + _mntAmt(r.amount_sats) + '</span>' + _mntPill(r.state) + '</button>';
+    }).join('');
+  }
+  _mntRenderPager();
+}
+async function mintCheckSet(on) {
+  var r = await API.patch('/api/spark-mints/settings', { check_enabled: !!on });
+  if (r && !r.error) {
+    Toast.success(_ft(on ? 'Mint check on.' : 'Mint check off.'));
+    loadMints();
+  } else {
+    Toast.error(_ft('Failed to save.'));
+    _mntSyncToggle(!on);
+  }
+}
+async function _pvMints(id) {
+  var sec = document.getElementById('pv-mnt-sec');
+  if (!sec) return;
+  var d = await API.get('/api/spark-mints/payments/' + encodeURIComponent(id));
+  if (id !== _pvId_cur()) return;
+  if (!d || d.error || !d.transparent) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  var box = document.getElementById('pv-mnt');
+  var head = document.getElementById('pv-mnt-status');
+  if (!d.items.length) {
+    head.innerHTML = '';
+    box.innerHTML = '<p class="mnt-note">' + escHtml(_ft(d.check_enabled ? 'No transparent coins received yet.' : 'Mint check is off.')) + '</p>';
+    return;
+  }
+  var one = d.items.every(function (r) { return r.state === d.items[0].state; });
+  head.innerHTML = one ? _mntPill(d.items[0].state) : '';
+  box.innerHTML = d.items.map(function (r) {
+    var kv = '';
+    if (!one || d.items.length > 1) kv += _pvRow('Mint status', _mntPill(r.state));
+    var coin = r.txid_url && /^https:\/\//.test(r.txid_url)
+      ? '<a class="pv-txlink" href="' + escHtml(r.txid_url) + '" target="_blank" rel="noopener noreferrer" data-no-i18n data-tip="' + escHtml(r.txid + ':' + r.vout) + '"><code>' + escHtml(truncate(r.txid, 18)) + '<span class="mnt-vout">:' + r.vout + '</span></code>{{ icon("external-link", "ico") }}</a>'
+      : '<code data-no-i18n data-tip="' + escHtml(r.txid + ':' + r.vout) + '">' + escHtml(truncate(r.txid, 18)) + '<span class="mnt-vout">:' + r.vout + '</span></code>';
+    kv += _pvRow('Payment coin', coin + _pvCopy(r.txid));
+    kv += _pvRow('Amount', _mntAmt(r.amount_sats));
+    if (r.mint_txid) kv += _pvRow('Mint transaction', _pvTx(r.mint_txid, r.mint_url));
+    if (r.mint_txid) kv += _pvRow('Mint confirmations', '<span data-no-i18n>' + (r.spend_confirmations || 0) + '</span>');
+    if (r.minted_verified_sats) kv += _pvRow('Minted, key match', _mntAmt(r.minted_verified_sats));
+    if (r.minted_unmatched_sats) kv += _pvRow('Minted, no key match', _mntAmt(r.minted_unmatched_sats));
+    if (r.fee_sats) kv += _pvRow('Fee share', _mntAmt(r.fee_sats));
+    if (r.change_sats) kv += _pvRow('Still transparent', _mntAmt(r.change_sats));
+    if (r.detail) kv += _pvRow('Note', escHtml(_ft(r.detail)));
+    return '<dl class="kv mnt-coin">' + kv + '</dl>';
+  }).join('') + '<p class="mnt-note">' + escHtml(_ft('A key match shows the coin went to your connected Spark wallet. It does not prove who holds the spend key.')) + '</p>';
+}
 
 var RC_EVERY = { week: 'Every week', month: 'Every month', year: 'Every year' };
 function rcToggleForm(open) {
@@ -4063,7 +4326,7 @@ async function rfSave() {
   ['rf-amount','rf-txid','rf-reason'].forEach(function(id){ document.getElementById(id).value = ''; });
   await _rfLoad();
   if (typeof loadPays === 'function') loadPays();
-  if (_pvId) _pvLoad();
+  if (_pvIdCur) _pvLoad();
 }
 document.addEventListener('click', async function(e) {
   var b = e.target.closest('[data-rf-del]');
@@ -4074,7 +4337,7 @@ document.addEventListener('click', async function(e) {
   Toast.info(_ft('Refund record removed'));
   await _rfLoad();
   if (typeof loadPays === 'function') loadPays();
-  if (_pvId) _pvLoad();
+  if (_pvIdCur) _pvLoad();
 });
 
 
@@ -4086,9 +4349,14 @@ async function loadXpubStatus() {
   document.getElementById('xp-empty').style.display = d.connected ? 'none' : '';
   document.getElementById('xp-connected').style.display = d.connected ? '' : 'none';
   if (d.connected) {
-    document.getElementById('xp-first').textContent = d.first_address || '';
+    var fa = d.first_address || '';
+    var fe = document.getElementById('xp-first');
+    fe.textContent = fa.length > 20 ? fa.slice(0, 10) + '…' + fa.slice(-8) : fa;
+    fe.title = fa;
+    var fc = document.getElementById('xp-first-copy');
+    fc.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(fa).then(function () { Toast.success(_ft('Copied')); }); };
     document.getElementById('xp-used').textContent = String(d.addresses_used);
-    document.getElementById('xp-net').textContent = d.network === 'testnet' ? 'Testnet' : 'Mainnet';
+    document.getElementById('xp-net').textContent = _ft(d.network === 'testnet' ? 'Testnet' : 'Mainnet');
   }
   var sw = function(id, connected, on){
     var b = document.getElementById(id);
@@ -4096,13 +4364,17 @@ async function loadXpubStatus() {
     b.disabled = !connected;
     b.closest('.pm-card').classList.toggle('pm-off', connected && !on);
     b.closest('.pm-card').classList.toggle('pm-on', connected && on);
+    var st = document.getElementById(id.replace('-toggle', '-state'));
+    if (st) { st.textContent = _ft(!connected ? 'Not set up' : on ? 'On at checkout' : 'Off'); st.classList.toggle('on', connected && on); }
   };
   sw('pm-spark-toggle', d.spark_connected, d.spark_enabled);
   sw('pm-transparent-toggle', d.connected, d.transparent_enabled);
   var both = d.spark_connected && d.connected && d.spark_enabled && d.transparent_enabled;
   document.getElementById('pm-default').style.display = both ? '' : 'none';
   document.querySelectorAll('[data-pm-default]').forEach(function(b){
-    b.classList.toggle('on', b.getAttribute('data-pm-default') === d.default_method);
+    var sel = b.getAttribute('data-pm-default') === d.default_method;
+    b.classList.toggle('on', sel);
+    b.setAttribute('aria-checked', sel ? 'true' : 'false');
   });
 }
 async function pmToggle(method, btn) {
@@ -4145,7 +4417,7 @@ async function xpConnect() {
   loadXpubStatus();
 }
 async function xpDisconnect() {
-  if (!confirm(_ft('Remove this xpub? Open orders still work.'))) return;
+  if (!confirm(_ft('Disconnect this xpub? Customers can no longer pay with Transparent. Orders already open still work.'))) return;
   var r = await API.post('/api/xpub/disconnect', {});
   if (!r || r.error) { Toast.error((r && r.error) || _ft('Something went wrong.')); return; }
   Toast.info(_ft('Removed'));
@@ -4742,7 +5014,8 @@ function clearPaysDate() {
   loadPays();
 }
 
-var _pvId = null;
+var _pvIdCur = null;
+function _pvId_cur() { return _pvIdCur; }
 function _pvCopy(v) {
   return '<button type="button" class="kv-copy" data-copy="' + escHtml(v) + '" title="' + escHtml(_ft('Copy')) + '" aria-label="' + escHtml(_ft('Copy')) + '">{{ icon("copy", "ico") }}</button>';
 }
@@ -4752,7 +5025,7 @@ function _pvRow(k, html) {
 
 async function openPayment(id, opts) {
   if (!id) return;
-  _pvId = id;
+  _pvIdCur = id;
   _showView('t-pay', 'sb-pays', 'mb-pays');
   _pushRoute(_dashPath('payments', id), opts && opts.replace);
   document.getElementById('pv-title').textContent = '—';
@@ -4762,33 +5035,43 @@ async function openPayment(id, opts) {
   document.getElementById('pv-actions').innerHTML = '';
   document.getElementById('pv-steps').innerHTML = '';
   document.getElementById('pv-kv-pay').innerHTML = '<div class="skel-line" style="height:44px;margin:8px 0"></div>';
-  document.getElementById('pv-kv-cust').innerHTML = '';
-  document.getElementById('pv-refunds-sec').style.display = 'none';
+  ['pv-kv-cust', 'pv-kv-amt', 'pv-kv-ref', 'pv-refunds', 'pv-refund-status'].forEach(function (k) { var el = document.getElementById(k); if (el) el.innerHTML = ''; });
+  var _mntSec = document.getElementById('pv-mnt-sec'); if (_mntSec) _mntSec.style.display = 'none';
   await _pvLoad();
 }
 
+function _pvTx(v, url) {
+  if (!url || !/^https:\/\//.test(url)) return _pvId(v);
+  return '<a class="pv-txlink" href="' + escHtml(url) + '" target="_blank" rel="noopener noreferrer" data-no-i18n data-tip="' + escHtml(v) + '"><code>' + escHtml(truncate(v, 18)) + '</code>{{ icon("external-link", "ico") }}</a>' + _pvCopy(v);
+}
+
+function _pvId(v, n) {
+  return '<code data-no-i18n data-tip="' + escHtml(v) + '">' + escHtml(truncate(v, n || 18)) + '</code>' + _pvCopy(v);
+}
+
 async function _pvLoad() {
-  var id = _pvId;
+  var id = _pvId_cur();
   if (!id) return;
   var p = await API.get('/api/payments/' + encodeURIComponent(id));
-  if (id !== _pvId) return;
+  if (id !== _pvId_cur()) return;
   if (!p || p.error) {
     document.getElementById('pv-title').textContent = _ft('Payment not found');
     document.getElementById('pv-kv-pay').innerHTML = '';
     return;
   }
   var dash = '<span class="kv-none">—</span>';
+  var num = function (v) { return '<span data-no-i18n>' + escHtml(_fgAmt(v)) + ' FIRO</span>'; };
   document.getElementById('pv-title').textContent = p.order_id ? fmtOrderId(p.order_id) : truncate(p.payment_id, 14);
   document.getElementById('pv-amount').textContent = _fgAmt(p.amount_firo);
-  document.getElementById('pv-status').innerHTML = badge(p.status) + refundTag(p);
+  document.getElementById('pv-status').innerHTML = badge(p.status);
   document.getElementById('pv-sub').textContent = fmtDate(p.created_at);
 
   var acts = '';
   if (p.status === 'pending' || p.status === 'confirming') {
-    acts += '<a class="btn btn-o btn-sm" target="_blank" rel="noopener" href="/invoice/' + escHtml(p.payment_id) + '?t=' + escHtml(p.checkout_token || '') + '">{{ icon("external-link", "ico") }}<span>' + escHtml(_ft('View checkout')) + '</span></a>';
+    acts += '<a class="btn btn-o btn-sm" target="_blank" rel="noopener" href="/invoice/' + escHtml(p.payment_id) + '?t=' + escHtml(p.checkout_token || '') + '" title="' + escHtml(_ft('View checkout')) + '">{{ icon("external-link", "ico") }}<span>' + escHtml(_ft('View checkout')) + '</span></a>';
   }
   if (p.status === 'confirmed') {
-    acts += '<button type="button" class="btn btn-o btn-sm" onclick="openRefundModal(_pvId)">{{ icon("undo-2", "ico") }}<span>' + escHtml(_ft('Refund')) + '</span></button>';
+    acts += '<button type="button" class="btn btn-o btn-sm" onclick="openRefundModal(_pvId_cur())" title="' + escHtml(_ft('Refund')) + '">{{ icon("undo-2", "ico") }}<span>' + escHtml(_ft('Refund')) + '</span></button>';
   }
   document.getElementById('pv-actions').innerHTML = acts;
 
@@ -4801,22 +5084,31 @@ async function _pvLoad() {
     steps.push({ k: 'Confirming', sub: (p.confirmations || 0) + ' / ' + (p.required_confirmations || 0), st: p.status === 'confirmed' ? 'done' : (seen ? 'now' : 'todo') });
     steps.push({ k: 'Confirmed', sub: p.confirmed_at ? fmtDate(p.confirmed_at) : '', st: p.status === 'confirmed' ? 'done' : 'todo' });
   }
-  document.getElementById('pv-steps').innerHTML = steps.map(function (s) {
-    return '<li class="pv-step ' + s.st + '"><i></i><b>' + escHtml(_ft(s.k)) + '</b><small data-no-i18n>' + escHtml(s.sub || '') + '</small></li>';
+  document.getElementById('pv-steps').innerHTML = steps.map(function (st) {
+    return '<li class="pv-step ' + st.st + '"><i></i><b>' + escHtml(_ft(st.k)) + '</b><small data-no-i18n>' + escHtml(st.sub || '') + '</small></li>';
   }).join('');
 
-  var mono = function (v) { return '<code data-no-i18n>' + escHtml(v) + '</code>' + _pvCopy(v); };
+  var req = parseFloat(p.amount_firo || 0), got = parseFloat(p.amount_received || 0), refd = parseFloat(p.refunded_firo || 0);
+  var amt = '';
+  amt += _pvRow('Requested', num(req));
+  amt += _pvRow('Received', got > 0 ? num(got) : dash);
+  if (got > 0 && Math.abs(got - req) > 1e-8) amt += _pvRow(got > req ? 'Overpaid' : 'Missing', num(Math.abs(got - req)));
+  if (refd > 0) amt += _pvRow('Refunded', num(refd));
+  if (got > 0) amt += _pvRow('Net', '<b data-no-i18n>' + escHtml(_fgAmt(Math.max(0, got - refd))) + ' FIRO</b>');
+  if (p.amount_usd) amt += _pvRow('Price', '<span data-no-i18n>$' + _fgNum(p.amount_usd, 2) + '</span>');
+  document.getElementById('pv-kv-amt').innerHTML = amt;
+
   var pay = '';
-  pay += _pvRow('Payment ID', mono(p.payment_id));
-  pay += _pvRow('Order', p.order_id ? '<span data-no-i18n>' + escHtml(fmtOrderId(p.order_id)) + '</span>' : dash);
-  if (p.order_description) pay += _pvRow('Description', '<span data-no-i18n>' + escHtml(p.order_description) + '</span>');
+  pay += _pvRow('Status', badge(p.status));
   pay += _pvRow('Method', (p.address_type || 'spark') === 'spark' ? '<span data-no-i18n>Spark</span>' : escHtml(_ft('Transparent')));
-  pay += _pvRow('Address', p.receiving_address ? mono(p.receiving_address) : dash);
-  pay += _pvRow('Transaction ID', p.txid ? mono(p.txid) : dash);
+  pay += _pvRow('Payment ID', _pvId(p.payment_id));
+  if (p.order_id) pay += _pvRow('Order', '<span data-no-i18n>' + escHtml(fmtOrderId(p.order_id)) + '</span>');
+  if (p.order_description) pay += _pvRow('Description', '<span data-no-i18n>' + escHtml(p.order_description) + '</span>');
+  pay += _pvRow('Transaction ID', p.txid ? _pvTx(p.txid, p.explorer_url) : dash);
+  pay += _pvRow('Address', p.receiving_address ? _pvId(p.receiving_address) : dash);
   pay += _pvRow('Confirmations', '<span data-no-i18n>' + (p.confirmations || 0) + ' / ' + (p.required_confirmations || 0) + '</span>');
-  pay += _pvRow('Received', '<span data-no-i18n>' + escHtml(_fgAmt(p.amount_received || 0)) + ' FIRO</span>');
-  if (p.amount_usd) pay += _pvRow('Price', '<span data-no-i18n>$' + _fgNum(p.amount_usd, 2) + '</span>');
-  if (p.expires_at && !p.confirmed_at) pay += _pvRow('Expires', '<span data-no-i18n>' + escHtml(fmtDate(p.expires_at)) + '</span>');
+  if (p.confirmed_at) pay += _pvRow('Confirmed', '<span data-no-i18n>' + escHtml(fmtDate(p.confirmed_at)) + '</span>');
+  else if (p.expires_at) pay += _pvRow('Expires', '<span data-no-i18n>' + escHtml(fmtDate(p.expires_at)) + '</span>');
   pay += _pvRow('Webhook', escHtml(_ft(p.webhook_sent ? 'Sent' : 'Not sent')));
   document.getElementById('pv-kv-pay').innerHTML = pay;
 
@@ -4824,22 +5116,28 @@ async function _pvLoad() {
   cust += _pvRow('Email', p.customer_email ? '<span data-no-i18n>' + escHtml(p.customer_email) + '</span>' + _pvCopy(p.customer_email) : escHtml(_ft('Anonymous')));
   cust += _pvRow('Note', p.payer_note ? '<span class="kv-note" data-no-i18n>' + escHtml(p.payer_note) + '</span>' : dash);
   document.getElementById('pv-kv-cust').innerHTML = cust;
+  _pvMints(id);
 
-  var sec = document.getElementById('pv-refunds-sec');
-  if (parseFloat(p.refunded_firo || 0) > 0) {
+  var full = refd > 0 && refd >= got - 1e-8;
+  var rs = refd <= 0 ? ['none', 'No refunds'] : full ? ['full', 'Refunded'] : ['part', 'Partially refunded'];
+  document.getElementById('pv-refund-status').innerHTML = '<span class="rf-pill rf-' + rs[0] + '">' + escHtml(_ft(rs[1])) + '</span>';
+  var ref = '';
+  ref += _pvRow('Refunded', refd > 0 ? num(refd) : dash);
+  if (p.status === 'confirmed') ref += _pvRow('Left to refund', num(Math.max(0, got - refd)));
+  document.getElementById('pv-kv-ref').innerHTML = ref;
+  var list = document.getElementById('pv-refunds');
+  list.innerHTML = '';
+  if (refd > 0) {
     var rf = await API.get('/api/payments/' + encodeURIComponent(id) + '/refunds');
-    if (id !== _pvId) return;
+    if (id !== _pvId_cur()) return;
     if (rf && !rf.error && rf.refunds && rf.refunds.length) {
-      document.getElementById('pv-refunds-total').innerHTML = '<b class="fg-num">' + escHtml(_fgAmt(rf.refunded_firo)) + '</b> FIRO';
-      document.getElementById('pv-refunds').innerHTML = rf.refunds.map(function (r) {
-        return '<div class="pl-row static"><span class="pl-row-main"><b data-no-i18n>' + escHtml(r.reason || '—') + '</b><small data-no-i18n>' + escHtml(fmtDate(r.created_at)) + (r.txid ? ' · ' + escHtml(truncate(r.txid, 16)) : '') + '</small></span>' +
+      list.innerHTML = rf.refunds.map(function (r) {
+        return '<div class="pl-row static"><span class="pl-row-main"><b data-no-i18n>' + escHtml(r.reason || _ft('Refund')) + '</b><small data-no-i18n>' + escHtml(fmtDate(r.created_at)) + '</small>' +
+          (r.txid ? '<small class="pv-reftx">' + _pvId(r.txid, 16) + '</small>' : '') + '</span>' +
           '<span class="pl-row-amt" data-no-i18n>' + escHtml(_fgAmt(r.amount_firo)) + ' <small>FIRO</small></span></div>';
       }).join('');
-      sec.style.display = '';
-      return;
     }
   }
-  sec.style.display = 'none';
 }
 
 document.addEventListener('click', function (e) {
@@ -4868,7 +5166,7 @@ function _routeFromLocation() {
   var q = new URLSearchParams(window.location.search).get('date') || '';
   var map = { home: ['home', 'sb-home', 'mb-home'], api: ['api', 'sb-api', 'mb-api'], payments: ['pays', 'sb-pays', 'mb-pays'],
     security: ['sec', 'sb-sec', 'mb-sec'], account: ['account', 'sb-account', null], analytics: ['analytics', 'sb-analytics', 'mb-analytics'],
-    wallet: ['wallet', 'sb-wallet', 'mb-wallet'], recurring: ['recurring', 'sb-recurring', null] };
+    wallet: ['wallet', 'sb-wallet', 'mb-wallet'], recurring: ['recurring', 'sb-recurring', null], mints: ['mints', 'sb-mints', null] };
   _routeSilent = true;
   try {
     if (tab === 'payments' && sub) openPayment(sub);
@@ -5306,24 +5604,25 @@ function _initLayoutPicker(currentLayout) {
 
     var eyeBtn = document.createElement('button');
     eyeBtn.title = (window.t ? window.t('Preview') : 'Preview') + ' ' + l.label;
-    eyeBtn.style.cssText = 'width:20px;height:20px;border-radius:5px;border:1px solid var(--bw);'
-      +'background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;'
-      +'color:var(--t3);transition:color .15s,border-color .15s;padding:0;vertical-align:middle;margin-inline-start:5px;flex-shrink:0';
-    eyeBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
-    eyeBtn.onmouseenter = function(){ this.style.color='var(--white)'; this.style.borderColor='var(--t2)'; };
-    eyeBtn.onmouseleave = function(){ this.style.color='var(--t3)'; this.style.borderColor='var(--bw)'; };
+    eyeBtn.type = 'button';
+    eyeBtn.setAttribute('aria-label', eyeBtn.title);
+    eyeBtn.style.cssText = 'width:28px;height:28px;border:0;border-radius:6px;background:none;cursor:pointer;'
+      +'display:inline-flex;align-items:center;justify-content:center;color:var(--t2);transition:color .15s;'
+      +'padding:0;margin-block:-5px;margin-inline-start:2px;flex-shrink:0';
+    eyeBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+    eyeBtn.onmouseenter = function(){ this.style.color='var(--white)'; };
+    eyeBtn.onmouseleave = function(){ this.style.color='var(--t2)'; };
     eyeBtn.onclick = (function(lid){ return function(e){
       e.stopPropagation();
       if (lid === 'stripe') { previewTheme(); return; }
       var url = typeof _buildPreviewUrl === 'function' ? _buildPreviewUrl(lid, false) : '/invoice/preview?layout='+encodeURIComponent(lid);
-      var w = window.open(url, '_blank', 'width=520,height=860,resizable=yes');
-      if (!w && window.Toast) Toast.error(window.t ? window.t('Allow popups to preview.') : 'Allow popups to preview.');
+      _fgPreviewOpen(url, lid);
     }; })(l.id);
 
     var nameRow = document.createElement('div');
-    nameRow.style.cssText = 'display:flex;align-items:center;margin-bottom:3px';
+    nameRow.style.cssText = 'display:flex;align-items:flex-start;margin-bottom:3px';
     var nameSpan = document.createElement('span');
-    nameSpan.style.cssText = 'font-size:.78rem;font-weight:700;color:'+(isOn?'var(--white)':'var(--t1)');
+    nameSpan.style.cssText = 'min-width:0;flex:0 1 auto;line-height:1.3;font-size:.78rem;font-weight:700;color:'+(isOn?'var(--white)':'var(--t1)');
     nameSpan.textContent = l.label;
     nameRow.appendChild(nameSpan);
     nameRow.appendChild(eyeBtn);
@@ -5339,8 +5638,8 @@ function _initLayoutPicker(currentLayout) {
       ballBtn.dataset.layoutId = l.id;
       ballBtn.title = (window.t ? window.t('Customize') : 'Customize') + ' ' + l.label + ' ' + (window.t ? window.t('colors') : 'colors');
       ballBtn.style.cssText = 'width:20px;height:20px;border-radius:50%;border:1px solid var(--bw);'
-        +'cursor:pointer;padding:0;margin-inline-start:6px;flex-shrink:0;vertical-align:middle;'
-        +'box-shadow:0 1px 3px rgba(0,0,0,.25);'
+        +'cursor:pointer;padding:0;margin-inline-start:4px;flex-shrink:0;vertical-align:middle;'
+        +'margin-top:-1px;'
         +'background:linear-gradient(135deg, '+v2AccentShow+' 50%, '+v2BgShow+' 50%)';
       nameRow.appendChild(ballBtn);
       ballBtn.onclick = (function(lid, defs, btn){ return function(e){
@@ -5393,6 +5692,8 @@ var _v2ColorPopoverEl = null;
 
 function _closeV2ColorPopover() {
   if (_v2ColorPopoverEl) { _v2ColorPopoverEl.remove(); _v2ColorPopoverEl = null; }
+  document.querySelectorAll('.v2-color-back').forEach(function(b){ b.remove(); });
+  window.removeEventListener('scroll', _closeV2ColorPopover, true);
   document.removeEventListener('mousedown', _v2PopoverOutsideClick, true);
   document.removeEventListener('keydown', _v2PopoverEscClose, true);
 }
@@ -5443,7 +5744,16 @@ function _openV2ColorPopover(anchorBtn, layoutId, defaults) {
   var pop = document.createElement('div');
   pop.className = 'v2-color-pop';
   pop.style.cssText = 'position:fixed;z-index:9999;background:var(--bg2);border:1px solid var(--bw);'
-    +'border-radius:10px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);width:min(200px, calc(100vw - 24px))';
+    +'border-radius:10px;padding:12px;width:min(230px, calc(100vw - 24px))';
+  var _sheet = window.matchMedia('(max-width:640px)').matches;
+  if (_sheet) {
+    var back = document.createElement('div');
+    back.className = 'v2-color-back';
+    back.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55)';
+    document.body.appendChild(back);
+    pop.style.cssText += ';z-index:10001;left:0;right:0;bottom:0;top:auto;width:100%;border-radius:14px 14px 0 0;'
+      +'border-bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))';
+  }
 
   var _t = function(x) { return window.t ? window.t(x) : x; };
   pop.innerHTML =
@@ -5455,6 +5765,10 @@ function _openV2ColorPopover(anchorBtn, layoutId, defaults) {
         + '<input type="text" class="v2p-accent-tx finput" value="'+accentVal+'" maxlength="7" style="font-family:var(--mono);font-size:.72rem;padding:5px 8px">'
       + '</div>'
     + '</div>'
+    + '<div class="v2p-sw-wrap" style="margin:0 0 10px">'
+      + '<div class="flabel" style="font-size:.65rem;margin-bottom:6px">' + (window.t ? window.t('Suggested') : 'Suggested') + '</div>'
+      + '<div class="v2p-sw" style="display:flex;flex-wrap:wrap;gap:7px"></div>'
+    + '</div>'
     + (hasBg
       ? '<div class="fg" style="margin:0 0 10px">'
           + '<label class="flabel" style="font-size:.65rem">'+_t('Background')+'</label>'
@@ -5464,6 +5778,7 @@ function _openV2ColorPopover(anchorBtn, layoutId, defaults) {
           + '</div>'
         + '</div>'
       : '')
+    + '<div class="v2p-warn" role="status" style="display:none;margin:-2px 0 10px;font-size:.68rem;line-height:1.35;color:#f5a524">' + (window.t ? window.t('Hard to read on this background.') : 'Hard to read on this background.') + '</div>'
     + '<div class="fg" style="margin:0 0 10px">'
       + '<label class="flabel" style="font-size:.65rem">'+_t('Font')+'</label>'
       + '<select class="v2p-font finput fselect" style="font-size:.72rem;padding-top:5px;padding-bottom:5px;max-height:220px">'
@@ -5475,13 +5790,18 @@ function _openV2ColorPopover(anchorBtn, layoutId, defaults) {
     + '</div>'
     + '<div style="display:flex;justify-content:space-between;gap:6px">'
       + '<button type="button" class="btn btn-sm btn-o v2p-reset" style="font-size:.68rem;padding:4px 8px">'+_t('Reset')+'</button>'
-      + '<button type="button" class="btn btn-sm btn-y v2p-done" style="font-size:.68rem;padding:4px 10px">'+_t('Done')+'</button>'
+      + '<span style="display:flex;gap:6px">'
+        + '<button type="button" class="btn btn-sm btn-o v2p-preview" style="font-size:.68rem;padding:4px 8px">'+_t('Preview')+'</button>'
+        + '<button type="button" class="btn btn-sm btn-y v2p-done" style="font-size:.68rem;padding:4px 10px">'+_t('Done')+'</button>'
+      + '</span>'
     + '</div>';
 
   document.body.appendChild(pop);
   _v2ColorPopoverEl = pop;
 
   var r = anchorBtn.getBoundingClientRect();
+  if (_sheet) { r = null; }
+  if (r) {
   var pw = pop.offsetWidth;
   var ph = pop.offsetHeight;
   var top  = r.bottom + 6;
@@ -5489,6 +5809,7 @@ function _openV2ColorPopover(anchorBtn, layoutId, defaults) {
   if (top + ph + 8 > window.innerHeight) top = Math.max(8, r.top - ph - 6);
   pop.style.top  = top + 'px';
   pop.style.left = left + 'px';
+  }
 
   function hex6(v) { return /^#[0-9a-fA-F]{6}$/.test(v); }
   function commit() {
@@ -5527,10 +5848,57 @@ function _openV2ColorPopover(anchorBtn, layoutId, defaults) {
     _refreshV2Ball(layoutId);
   });
   pop.querySelector('.v2p-done').addEventListener('click', _closeV2ColorPopover);
+  var _lay = (_CHECKOUT_LAYOUTS || []).find(function(l){ return l.id === layoutId; }) || {};
+  var _defAccent = (defaults.accent || '#888888').toUpperCase();
+  function _lum(h) {
+    var c = [1, 3, 5].map(function(i){ var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function _ratio(a, b) { var x = _lum(a), y = _lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function _baseBg() {
+    var b = hasBg ? pop.querySelector('.v2p-bg-tx').value.trim() : '';
+    if (/^#[0-9a-fA-F]{6}$/.test(b)) return b.toUpperCase();
+    var d = (_v2Colors[layoutId] || {}).bg || defaults.bg || _lay.color || '#111111';
+    return /^#[0-9a-fA-F]{6}$/.test(d) ? d.toUpperCase() : '#111111';
+  }
+  var _PALETTE = ['#B82334','#E11D48','#DB2777','#7C3AED','#2563EB','#0EA5E9','#00A2A7','#16A34A','#D7FF3F','#F59E0B','#111111','#FFFFFF'];
+  function _swatches() {
+    var bg = _baseBg();
+    var cur = accentTx.value.trim().toUpperCase();
+    var list = [_defAccent].concat(_PALETTE.filter(function(c){ return c !== _defAccent && _ratio(c, bg) >= 3; })).slice(0, 7);
+    var box = pop.querySelector('.v2p-sw');
+    box.innerHTML = '';
+    list.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.title = c;
+      b.setAttribute('aria-label', c);
+      b.setAttribute('aria-pressed', String(c === cur));
+      b.style.cssText = 'width:22px;height:22px;border-radius:50%;padding:0;cursor:pointer;background:' + c + ';'
+        + 'border:1px solid var(--t3);outline:' + (c === cur ? '2px solid var(--white)' : 'none') + ';outline-offset:2px';
+      b.addEventListener('click', function(){ accentPk.value = c; accentTx.value = c; commit(); _check(); });
+      box.appendChild(b);
+    });
+  }
+  function _check() {
+    var a = accentTx.value.trim();
+    var ok = !/^#[0-9a-fA-F]{6}$/.test(a) || _ratio(a, _baseBg()) >= 3;
+    pop.querySelector('.v2p-warn').style.display = ok ? 'none' : '';
+    _swatches();
+  }
+  pop.addEventListener('input', _check);
+  pop.addEventListener('click', function(e){ if (e.target.closest('.v2p-reset')) setTimeout(_check, 0); });
+  _check();
+  pop.querySelector('.v2p-preview').addEventListener('click', function(){
+    commit();
+    _closeV2ColorPopover();
+    _fgPreviewOpen(_buildPreviewUrl(layoutId, false), layoutId);
+  });
 
   setTimeout(function(){
     document.addEventListener('mousedown', _v2PopoverOutsideClick, true);
     document.addEventListener('keydown', _v2PopoverEscClose, true);
+    if (!_sheet) window.addEventListener('scroll', _closeV2ColorPopover, { capture: true, passive: true, once: true });
   }, 0);
 }
 
@@ -5562,6 +5930,90 @@ async function _onThemeImgUpload(ev) {
   reader.readAsDataURL(file);
 }
 
+var _fgPv = null;
+function _fgPreviewOpen(url, layoutId) {
+  var _t = function(x) { return window.t ? window.t(x) : x; };
+  var meta = (_CHECKOUT_LAYOUTS || []).find(function(l){ return l.id === layoutId; });
+  if (!_fgPv) {
+    var css = document.createElement('style');
+    css.textContent =
+      '.fg-pv{position:fixed;inset:0;z-index:10050;display:flex;justify-content:flex-end}'
+      + '.fg-pv[hidden]{display:none}'
+      + '.fg-pv-back{position:absolute;inset:0;background:rgba(0,0,0,.6)}'
+      + '.fg-pv-panel{position:relative;display:flex;flex-direction:column;width:min(540px,100vw);height:100%;background:var(--bg1,#0e1113);border-inline-start:1px solid var(--bw)}'
+      + '.fg-pv.desk .fg-pv-panel{width:min(1180px,100vw)}'
+      + '.fg-pv-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--bw)}'
+      + '.fg-pv-title{flex:1;min-width:0;font-weight:700;font-size:.9rem;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.fg-pv-seg{display:flex;gap:2px;padding:2px;border:1px solid var(--bw);border-radius:8px}'
+      + '.fg-pv-seg button{border:0;background:none;color:var(--t1);font:inherit;font-size:.74rem;font-weight:600;padding:5px 10px;border-radius:6px;cursor:pointer}'
+      + '.fg-pv-seg button[aria-pressed="true"]{background:var(--bg3);color:var(--white)}'
+      + '.fg-pv-ic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;background:none;color:var(--t2);cursor:pointer;border-radius:6px;text-decoration:none}'
+      + '.fg-pv-ic:hover{color:var(--white)}'
+      + '.fg-pv-stage{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;padding:18px;background:var(--bg0,#0a0c0d)}'
+      + '.fg-pv-box{position:relative;flex-shrink:0;overflow:hidden;border:1px solid var(--bw);border-radius:22px;background:#111}'
+      + '.fg-pv.desk .fg-pv-box{border-radius:10px}'
+      + '.fg-pv-box iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#111}'
+      + '@media (max-width:640px){.fg-pv-seg{display:none}.fg-pv-stage{padding:0}.fg-pv-box{border:0;border-radius:0}}';
+    document.head.appendChild(css);
+    var el = document.createElement('div');
+    el.className = 'fg-pv';
+    el.hidden = true;
+    el.innerHTML =
+      '<div class="fg-pv-back"></div>'
+      + '<div class="fg-pv-panel" role="dialog" aria-modal="true" aria-labelledby="fg-pv-title">'
+        + '<div class="fg-pv-head">'
+          + '<div class="fg-pv-title" id="fg-pv-title"></div>'
+          + '<div class="fg-pv-seg"><button type="button" data-v="phone">'+_t('Phone')+'</button><button type="button" data-v="desk">'+_t('Desktop')+'</button></div>'
+          + '<a class="fg-pv-ic fg-pv-new" target="_blank" rel="noopener" title="'+_t('Open in new tab')+'" aria-label="'+_t('Open in new tab')+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5"/></svg></a>'
+          + '<button type="button" class="fg-pv-ic fg-pv-x" aria-label="'+_t('Close')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+        + '</div>'
+        + '<div class="fg-pv-stage"><div class="fg-pv-box"><iframe title="'+_t('Preview')+'"></iframe></div></div>'
+      + '</div>';
+    document.body.appendChild(el);
+    var st = { el: el, frame: el.querySelector('iframe'), box: el.querySelector('.fg-pv-box'), stage: el.querySelector('.fg-pv-stage'), view: 'phone', back: null };
+    st.fit = function () {
+      var small = window.matchMedia('(max-width:640px)').matches;
+      var sw = st.stage.clientWidth - (small ? 0 : 36), sh = st.stage.clientHeight - (small ? 0 : 36);
+      var w = small ? sw : (st.view === 'desk' ? 1280 : 390);
+      var h = small ? sh : (st.view === 'desk' ? 820 : 844);
+      var k = small ? 1 : Math.min(1, sw / w, sh / h);
+      st.frame.style.width = w + 'px'; st.frame.style.height = h + 'px';
+      st.frame.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+      st.box.style.width = Math.floor(w * k) + 'px'; st.box.style.height = Math.floor(h * k) + 'px';
+    };
+    st.setView = function (v) {
+      st.view = v;
+      el.classList.toggle('desk', v === 'desk');
+      el.querySelectorAll('.fg-pv-seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
+      requestAnimationFrame(st.fit);
+    };
+    st.close = function () {
+      el.hidden = true;
+      st.frame.src = 'about:blank';
+      document.documentElement.style.overflow = '';
+      document.removeEventListener('keydown', st.esc, true);
+      if (st.back && st.back.focus) { try { st.back.focus(); } catch (e) {} }
+    };
+    st.esc = function (e) { if (e.key === 'Escape') { e.stopPropagation(); st.close(); } };
+    el.querySelector('.fg-pv-back').addEventListener('click', st.close);
+    el.querySelector('.fg-pv-x').addEventListener('click', st.close);
+    el.querySelectorAll('.fg-pv-seg button').forEach(function (b) { b.addEventListener('click', function () { st.setView(b.dataset.v); }); });
+    window.addEventListener('resize', function () { if (!el.hidden) st.fit(); });
+    _fgPv = st;
+  }
+  var pv = _fgPv;
+  pv.back = document.activeElement;
+  pv.el.querySelector('#fg-pv-title').textContent = _t('Preview') + (meta ? ' · ' + meta.label : '');
+  pv.el.querySelector('.fg-pv-new').href = url;
+  pv.el.hidden = false;
+  document.documentElement.style.overflow = 'hidden';
+  document.addEventListener('keydown', pv.esc, true);
+  pv.setView(pv.view);
+  pv.frame.src = url;
+  pv.el.querySelector('.fg-pv-x').focus();
+  return pv.frame.contentWindow;
+}
+
 function _buildPreviewUrl(layout, live) {
   var lid = layout || _activeLayout;
   var params  = new URLSearchParams({ layout: lid });
@@ -5578,8 +6030,7 @@ function _previewLayout() {
     previewTheme();
     return;
   }
-  var w = window.open(_buildPreviewUrl(_activeLayout, false), '_blank', 'width=520,height=860,resizable=yes');
-  if (!w) Toast.error(window.t ? window.t('Could not open preview allow popups for this site.') : 'Could not open preview allow popups for this site.');
+  _fgPreviewOpen(_buildPreviewUrl(_activeLayout, false), _activeLayout);
 }
 
 async function previewTheme() {
@@ -5587,18 +6038,6 @@ async function previewTheme() {
   const r = await API.post('/api/theme/preview', body);
   if (!r || !r.resolved) { Toast.error(window.t ? window.t('Preview failed') : 'Preview failed'); return; }
   const t = r.resolved;
-
-  const params = new URLSearchParams({
-    accent:  t.accent  || '',
-    bg:      t.bg      || '',
-    surface: t.surface || '',
-    text:    t.text    || '',
-    radius:  t.radius  || '12',
-    font:    t.font_stack || '',
-    btn:     t.radius_btn || '12',
-    title:   body.theme_checkout_title || '',
-    subtitle:body.theme_checkout_subtitle || '',
-  });
 
   var logoEl = document.getElementById('logo-preview');
   var bgEl   = document.getElementById('bg-preview');
@@ -5616,15 +6055,23 @@ async function previewTheme() {
     cancel_position: (document.getElementById('th-cancelpos') || {}).value || 'bottom',
   };
 
-  const win = window.open('/theme-preview?' + params.toString(), '_blank', 'width=480,height=820,resizable=yes');
+  var theme = Object.assign({}, t, {
+    qr_position:     payload.qr_position,
+    cancel_position: payload.cancel_position,
+    bg_overlay:      payload.bg_overlay,
+    checkout_title:  body.theme_checkout_title || '',
+    checkout_subtitle: body.theme_checkout_subtitle || '',
+  });
+  if (payload.bg_image) theme.bg_image = payload.bg_image;
+  var win = null;
   function _onMsg(e) {
-    if (e.data === 'firo-preview-ready' && win) {
-      try { win.postMessage(payload, '*'); } catch (_) {}
-      window.removeEventListener('message', _onMsg);
-    }
+    if (e.origin !== location.origin || !win || e.source !== win || e.data !== 'fg-preview-ready') return;
+    try { win.postMessage({ type: 'fg-preview-theme', theme: theme }, location.origin); } catch (_) {}
   }
+  if (window._fgPvMsg) window.removeEventListener('message', window._fgPvMsg);
+  window._fgPvMsg = _onMsg;
   window.addEventListener('message', _onMsg);
-  setTimeout(function(){ try { win && win.postMessage(payload, '*'); } catch(_){} }, 600);
+  win = _fgPreviewOpen('/invoice/preview?layout=stripe', 'stripe');
 }
 
 function _previewThemeLegacy() {

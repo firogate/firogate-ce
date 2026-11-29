@@ -51,21 +51,14 @@ html[data-theme="light"] .fg-ai-btn-switch:hover{border-color:var(--y);color:#a0
 <div class="auth-page-wrap">
   <div class="auth-split">
   <div class="auth-left">
-
-    <div class="auth-left-brand" style="text-align:center;margin-bottom:24px">
-      <a href="{{ base_url }}" data-testid="login-brand-link"
-         style="display:inline-block;font-weight:800;font-size:1.45rem;letter-spacing:-.02em;color:var(--white);text-decoration:none;transition:color .18s">
-        Firo<span style="color:var(--y)">Gate</span>
-      </a>
-    </div>
-
+    
     <div id="step-login">
       <div id="onion-indicator" style="display:none;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);border-radius:10px;padding:10px 14px;margin-bottom:16px;text-align:center">
         <div style="display:flex;align-items:center;justify-content:center;gap:8px">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
-          <span style="font-size:.82rem;color:#4ade80">Tor Connection Privacy Mode</span>
+          <span style="font-size:.82rem;color:#4ade80">Tor Node Detected</span>
         </div>
       </div>
 
@@ -153,7 +146,7 @@ html[data-theme="light"] .fg-ai-btn-switch:hover{border-color:var(--y);color:#a0
         </div>
         <div class="fg">
           <input id="inp-totp" type="text" class="finput" placeholder="0 0 0 0 0 0" maxlength="6" inputmode="numeric" autocomplete="one-time-code" style="text-align:center;font-size:1.6rem;letter-spacing:.5em;font-family:var(--mono);padding:14px;direction:ltr" data-testid="tfa-code-input">
-          <a href="#" onclick="toggleBackupCode();return false;" class="fhint" style="text-align:center;display:block;margin-top:4px;text-decoration:underline;cursor:pointer" id="tfa-mode-toggle" data-testid="tfa-backup-toggle">Lost your device? Enter a backup code instead</a>
+          <a href="#" onclick="toggleBackupCode();return false;" class="fhint" style="text-align:center;display:block;margin-top:4px;text-decoration:underline;cursor:pointer" id="tfa-mode-toggle" data-testid="tfa-backup-toggle">Lost device? Enter a backup code</a>
         </div>
         <div id="tfa-alert" style="margin-top:10px"></div>
         <button id="tfa-btn" class="btn btn-y wf mt3" style="height:44px" onclick="doVerify2FA()" data-testid="tfa-submit-btn">Verify &amp; Sign In</button>
@@ -400,7 +393,7 @@ function _setBackupCodeMode(on) {
     input.style.fontSize = '1.25rem';
     input.placeholder = 'XXXXXXXX';
     title.textContent = _tt('Enter a backup code');
-    desc.textContent = _tt("Enter one of the backup codes you saved when you set up 2FA. Each code works once.");
+    desc.textContent = _tt("Enter one of the backup codes each code works once.");
     toggle.textContent = _tt('Have your authenticator? Use a 6-digit code instead');
   } else {
     input.maxLength = 6;
@@ -411,7 +404,7 @@ function _setBackupCodeMode(on) {
     input.placeholder = '0 0 0 0 0 0';
     title.textContent = _tt('Two-Factor Authentication');
     desc.textContent = _tt('Open your authenticator app and enter the 6-digit code');
-    toggle.textContent = _tt('Lost your device? Enter a backup code instead');
+    toggle.textContent = _tt('Lost device? Enter a backup code');
   }
   input.focus();
 }

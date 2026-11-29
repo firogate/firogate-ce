@@ -19,6 +19,7 @@ from app.api import auth, auth_fb, telegram_webhook, payments, users, analytics
 from app.api import refunds as refunds_api
 from app.api import recurring as recurring_api
 from app.api import xpub_connect as xpub_api
+from app.api import spark_mints as spark_mints_api
 from app.api import spark_connect
 from app.api import wallet_auth
 from app.api import i18n as i18n_api
@@ -36,6 +37,9 @@ from app.api import internal as internal_api
 # LocalProtocolError/"No response returned" noise on a long-lived
 # StreamingResponse (SSE) when the client disconnects mid-stream. Setting
 # headers on the raw http.response.start event sidesteps that entirely.
+_FRAMABLE_PATHS = frozenset({"/invoice/preview", "/checkout/preview", "/theme-preview"})
+
+
 class SecurityMiddleware:
     def __init__(self, app):
         self.app = app
@@ -45,6 +49,8 @@ class SecurityMiddleware:
             return await self.app(scope, receive, send)
 
         is_https = scope.get("scheme") == "https"
+        path = scope.get("path", "")
+        framable = path in _FRAMABLE_PATHS
 
         async def send_wrapper(message):
             if message["type"] == "http.response.start":
@@ -56,7 +62,7 @@ class SecurityMiddleware:
                         headers.append((name.encode("latin-1"), value.encode("latin-1")))
 
                 _setdefault("X-Content-Type-Options", "nosniff")
-                _setdefault("X-Frame-Options", "DENY")
+                _setdefault("X-Frame-Options", "SAMEORIGIN" if framable else "DENY")
                 _setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
                 _setdefault("Permissions-Policy",
                             "camera=(self), microphone=(), geolocation=(), payment=()")
@@ -67,8 +73,8 @@ class SecurityMiddleware:
                             "font-src 'self' https://fonts.gstatic.com data:; "
                             "img-src 'self' data: https:; "
                             "connect-src 'self' https: wss:; "
-                            "frame-src https://challenges.cloudflare.com; "
-                            "frame-ancestors 'none'; "
+                            "frame-src 'self' https://challenges.cloudflare.com; "
+                            + ("frame-ancestors 'self'; " if framable else "frame-ancestors 'none'; ") +
                             "base-uri 'self'; "
                             "form-action 'self'")
                 if is_https:
@@ -225,7 +231,9 @@ async def lifespan(app: FastAPI):
     scheduler.add_job(check_pending_payments, "interval", seconds=12, id="payment_monitor")
 
     from app.services.payment_engine import check_spark_payments
+    from app.services.spark_mempool import check_spark_mempool
     scheduler.add_job(check_spark_payments, "interval", seconds=20, id="spark_scanner")
+    scheduler.add_job(check_spark_mempool, "interval", seconds=4, id="spark_mempool", max_instances=1, coalesce=True)
 
     from app.services.webhook import retry_failed_webhooks
     scheduler.add_job(retry_failed_webhooks, "interval", seconds=120, id="webhook_retry")
@@ -239,6 +247,8 @@ async def lifespan(app: FastAPI):
     scheduler.add_job(run_recurring_billing, "interval", minutes=5, id="recurring_billing")
     from app.services.xpub_watcher import check_transparent_payments
     scheduler.add_job(check_transparent_payments, "interval", seconds=20, id="xpub_watcher")
+    from app.services.mint_watcher import check_spark_mints
+    scheduler.add_job(check_spark_mints, "interval", seconds=30, id="spark_mint_watcher", max_instances=1, coalesce=True)
 
     scheduler.start()
     logger.info("Schedulers started")
@@ -522,6 +532,7 @@ app.include_router(payments.router)
 app.include_router(refunds_api.router)
 app.include_router(recurring_api.router)
 app.include_router(xpub_api.router)
+app.include_router(spark_mints_api.router)
 app.include_router(spark_connect.router)
 app.include_router(wallet_auth.router)
 app.include_router(panel_tools_api.router)
@@ -913,8 +924,29 @@ async def payment_link_page(r: Request, slug: str):
 @app.get("/about", response_class=HTMLResponse)
 async def about(r: Request):     return await page_async("about.html", r)
 
+async def _docs_page(r: Request, slug: str):
+    from app.core.docs_nav import DOCS_NAV, DOCS_PAGES, DOCS_LEGACY
+    return await page_async(
+        "api-docs.html", r, api_version=API_VERSION,
+        docs_nav=DOCS_NAV, docs_page=slug, docs_title=DOCS_PAGES[slug], docs_legacy=DOCS_LEGACY,
+    )
+
+
 @app.get("/docs", response_class=HTMLResponse)
-async def api_docs_page(r: Request): return await page_async("api-docs.html", r, api_version=API_VERSION)
+async def api_docs_page(r: Request):
+    from app.core.docs_nav import DOCS_HOME
+    return await _docs_page(r, DOCS_HOME)
+
+
+@app.get("/docs/{slug}", response_class=HTMLResponse)
+async def api_docs_section(r: Request, slug: str):
+    from fastapi.responses import RedirectResponse
+    from app.core.docs_nav import DOCS_HOME, DOCS_PAGES, DOCS_LEGACY
+    if slug in DOCS_LEGACY:
+        return RedirectResponse(url=f"/docs/{DOCS_LEGACY[slug]}", status_code=301)
+    if slug == DOCS_HOME or slug not in DOCS_PAGES:
+        return RedirectResponse(url="/docs", status_code=302)
+    return await _docs_page(r, slug)
 
 @app.get("/changelog", response_class=HTMLResponse)
 async def changelog_page(r: Request):
@@ -936,7 +968,7 @@ async def changelog_page(r: Request):
 
 _DASHBOARD_TABS = [
     "home", "api", "payments", "balance",
-    "security", "account", "analytics", "wallet", "recurring",
+    "security", "account", "analytics", "wallet", "recurring", "mints",
 ]
 
 
