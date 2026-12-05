@@ -4,7 +4,7 @@ import httpx
 from loguru import logger
 
 _TIMEOUT = 6.0
-_DIRECT_CMC_URL = "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest"
+_DIRECT_CMC_URL = "https://pro-api.coinmarketcap.com/v3/cryptocurrency/quotes/latest"
 
 _cache: dict = {
     "price":      None,
