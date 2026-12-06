@@ -51,9 +51,17 @@ async def telegram_webhook(request: Request, db: AsyncSession = Depends(get_db))
         token = parts[1].strip() if len(parts) == 2 else ""
         user_id = tg.consume_connect_token(token)
         if not user_id:
-            await tg.send_message(chat_id,
-                "This link is invalid or expired. Open your FiroGate dashboard → "
-                "Security → Notifications and tap <b>Connect Telegram</b> again.")
+            already = (await db.execute(
+                select(User).where(User.telegram_chat_id == chat_id)
+            )).scalars().first()
+            if already:
+                await tg.send_message(chat_id,
+                    f"✅ You're already connected to FiroGate account <b>{tg._esc(already.username)}</b>.\n"
+                    "Payment notifications are enabled. Send /stop anytime to turn them off.")
+            else:
+                await tg.send_message(chat_id,
+                    "This link is invalid or expired. Open your FiroGate dashboard → "
+                    "Security → Notifications and tap <b>Connect Telegram</b> again.")
             return {"ok": True}
         user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
         if not user:

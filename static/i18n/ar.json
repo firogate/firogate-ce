@@ -1525,7 +1525,7 @@
   "Open the FiroGate Connect page": "افتح صفحة FiroGate Connect",
   "Open your": "افتح",
   "Open your authenticator app and enter the 6-digit code": "افتح تطبيق المصادقة وأدخل الرمز المكون من 6 أرقام",
-  "Opened Telegram press Start in the bot chat. This page updates automatically once connected.": "فُتح تيليجرام، اضغط ابدأ في محادثة البوت. تتحدث هذه الصفحة تلقائياً بعد الاتصال.",
+  "Opened Telegram. Press Start in the bot chat. This page updates automatically once connected.": "فُتح تيليجرام، اضغط ابدأ في محادثة البوت. تتحدث هذه الصفحة تلقائياً بعد الاتصال.",
   "Operator access is protected by IP whitelist and two-factor authentication": "وصول المشغّل محمي بقائمة IP بيضاء ومصادقة ثنائية",
   "Order Cancelled": "أُلغي الطلب",
   "Order IDs and descriptions you provide": "معرّفات الطلبات والأوصاف التي تقدمها",
