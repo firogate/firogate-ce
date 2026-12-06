@@ -34,16 +34,38 @@ async def _fetch_from_provider() -> float | None:
     params = {"symbol": "FIRO", "convert": "USD"}
 
     def _extract(body: dict) -> float | None:
-        price = (
-            body
-            .get("data", {})
-            .get("FIRO", {})
-            .get("quote", {})
-            .get("USD", {})
-            .get("price")
-        )
+        data = body.get("data") if isinstance(body, dict) else None
+        item = None
+        if isinstance(data, dict):
+            item = data.get("FIRO")
+            if not isinstance(item, dict):
+                item = next(
+                    (v for v in data.values()
+                     if isinstance(v, dict)
+                     and str(v.get("symbol", "")).upper() == "FIRO"),
+                    None,
+                )
+        elif isinstance(data, list):
+            item = next(
+                (v for v in data
+                 if isinstance(v, dict)
+                 and str(v.get("symbol", "")).upper() == "FIRO"),
+                None,
+            )
+        quote = item.get("quote") if isinstance(item, dict) else None
+        usd = None
+        if isinstance(quote, dict):
+            usd = quote.get("USD")
+        elif isinstance(quote, list):
+            usd = next(
+                (q for q in quote
+                 if isinstance(q, dict)
+                 and str(q.get("symbol", "")).upper() == "USD"),
+                None,
+            )
+        price = usd.get("price") if isinstance(usd, dict) else None
         if price is None:
-            logger.warning(f"[price] response missing price: {body}")
+            logger.warning(f"[price] response missing price: {str(body)[:500]}")
             return None
         price = float(price)
         if price <= 0:
