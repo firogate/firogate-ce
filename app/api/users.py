@@ -776,57 +776,20 @@ async def reset_brand_colors(
 @router.post("/test-webhook", dependencies=[Depends(rate_limit_moderate)])
 async def test_webhook(
     user: User = Depends(get_current_user),
-    db:   AsyncSession = Depends(get_db),
 ):
-    """Send a test webhook event to the merchant's configured endpoint."""
+    """Send a signed webhook.test event to the merchant's configured endpoint."""
     if not user.webhook_url:
         raise HTTPException(400, "No webhook URL configured. Set one first.")
 
-    import json, time, hmac, hashlib
-    from app.core.security import decrypt_field
-    from app.core.validators import validate_url
-    from app.services.webhook import _build_client, _resolve_delivery
+    import secrets
+    from app.services.webhook import deliver_event_webhook
 
-    # Re-validate at send time (not just at registration time) blocks
-    # DNS-rebinding, where a domain resolved to a public IP when the webhook
-    # URL was saved but now resolves to an internal/metadata address.
-    try:
-        safe_url = await validate_url(user.webhook_url, "webhook_url")
-    except HTTPException:
-        raise HTTPException(400, "Webhook URL is no longer valid (points to a disallowed host).")
-
-    try:
-        delivery_url, extra_headers, extra_kwargs = await _resolve_delivery(safe_url)
-    except HTTPException:
-        return {"ok": False, "message": "Webhook host points to a disallowed (internal/private) host"}
-
-    payload = {
-        "event":      "test",
-        "payment_id": "test-00000000-0000-0000-0000-000000000000",
-        "status":     "test",
-        "amount":     0.0,
-        "timestamp":  int(time.time()),
-        "message":    "FiroGate webhook test your endpoint is working.",
-    }
-    body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-
-    headers = {"Content-Type": "application/json", "X-FiroGate-Event": "test"}
-    if user.webhook_secret_enc:
-        try:
-            secret = decrypt_field(user.webhook_secret_enc)
-            sig = hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()
-            headers["X-FiroGate-Signature"] = sig
-        except Exception:
-            pass
-    headers.update(extra_headers)
-
-    try:
-        async with _build_client(safe_url) as client:
-            resp = await client.post(delivery_url, content=body, headers=headers, **extra_kwargs)
-        return {
-            "ok":          True,
-            "status_code": resp.status_code,
-            "message":     f"Test delivered HTTP {resp.status_code}",
-        }
-    except Exception as e:
-        return {"ok": False, "message": f"Delivery failed: {str(e)[:100]}"}
+    return await deliver_event_webhook(
+        user.webhook_url,
+        user.webhook_secret_enc,
+        "webhook.test",
+        {
+            "event_id": "evt_" + secrets.token_hex(10),
+            "challenge": "ch_" + secrets.token_hex(10),
+        },
+    )

@@ -74,6 +74,106 @@ class WebhookBodyTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(data["metadata"], TRICKY["metadata"])
         self.assertEqual(sign_webhook(data, SECRET), expected)
 
+    async def test_webhook_test_event_has_required_fields(self):
+        user = User(username="wh-test-event", webhook_url="https://merchant.example/hook",
+                    webhook_secret_enc=encrypt_field(SECRET))
+        seen = {}
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen["body"] = request.content
+            seen["headers"] = request.headers
+            return httpx.Response(200, json={"ok": True})
+
+        async def passthrough(url):
+            return url, {}, {}
+
+        async def allow(url, label=""):
+            return url
+
+        import app.core.validators as validators
+        old = (wh._build_client, wh._resolve_delivery, validators.validate_url)
+        wh._build_client = lambda url: httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        wh._resolve_delivery = passthrough
+        validators.validate_url = allow
+        try:
+            result = await wh.deliver_event_webhook(
+                user.webhook_url, user.webhook_secret_enc, "webhook.test", {
+                    "event_id": "evt_0123456789abcdef",
+                    "challenge": "ch_0123456789abcdef",
+                })
+        finally:
+            wh._build_client, wh._resolve_delivery, validators.validate_url = old
+
+        self.assertTrue(result["ok"])
+        body = seen["body"]
+        expected = hmac.new(SECRET.encode(), body, hashlib.sha256).hexdigest()
+        self.assertEqual(seen["headers"]["x-firogate-signature"], expected)
+        self.assertEqual(seen["headers"]["x-firogate-event"], "webhook.test")
+        data = json.loads(body)
+        self.assertEqual(data["event"], "webhook.test")
+        self.assertEqual(data["event_id"], "evt_0123456789abcdef")
+        self.assertEqual(data["challenge"], "ch_0123456789abcdef")
+        self.assertIn("nonce", data)
+        self.assertIsInstance(data["timestamp"], int)
+
+    async def test_webhook_test_event_requires_secret(self):
+        user = User(username="wh-test-no-secret", webhook_url="https://merchant.example/hook")
+        called = False
+
+        async def passthrough(url):
+            return url, {}, {}
+
+        async def allow(url, label=""):
+            return url
+
+        def boom(url):
+            nonlocal called
+            called = True
+            raise AssertionError("network must not be attempted without a secret")
+
+        import app.core.validators as validators
+        old = (wh._build_client, wh._resolve_delivery, validators.validate_url)
+        wh._build_client = boom
+        wh._resolve_delivery = passthrough
+        validators.validate_url = allow
+        try:
+            result = await wh.deliver_event_webhook(
+                user.webhook_url, user.webhook_secret_enc, "webhook.test", {})
+        finally:
+            wh._build_client, wh._resolve_delivery, validators.validate_url = old
+
+        self.assertFalse(result["ok"])
+        self.assertIn("secret", result["message"].lower())
+        self.assertFalse(called)
+
+    async def test_event_webhook_failure_does_not_leak_details(self):
+        user = User(username="wh-test-failure", webhook_url="https://merchant.example/hook",
+                    webhook_secret_enc=encrypt_field(SECRET))
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            raise RuntimeError("internal 10.0.0.1 details")
+
+        async def passthrough(url):
+            return url, {}, {}
+
+        async def allow(url, label=""):
+            return url
+
+        import app.core.validators as validators
+        old = (wh._build_client, wh._resolve_delivery, validators.validate_url)
+        wh._build_client = lambda url: httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        wh._resolve_delivery = passthrough
+        validators.validate_url = allow
+        try:
+            result = await wh.deliver_event_webhook(
+                user.webhook_url, user.webhook_secret_enc, "payment.refunded", {})
+        finally:
+            wh._build_client, wh._resolve_delivery, validators.validate_url = old
+
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["message"], "Delivery failed.")
+        self.assertNotIn("10.0.0.1", result["message"])
+
 
 if __name__ == "__main__":
     unittest.main()
