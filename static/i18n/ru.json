@@ -1606,5 +1606,13 @@
   "Disconnect Spark? Customers can no longer pay with Spark. Orders already open still work.": "Отключить Spark? Клиенты больше не смогут платить через Spark. Открытые заказы продолжат работать.",
   "Disconnect this xpub? Customers can no longer pay with Transparent. Orders already open still work.": "Отключить xpub? Клиенты больше не смогут платить прозрачно. Открытые заказы продолжат работать.",
   "Webhook events and how to check signatures are in the docs.": "События вебхуков и проверка подписи описаны в документации.",
-  "Open webhook docs": "Открыть документацию"
+  "Open webhook docs": "Открыть документацию",
+  "Revoked": "Отозван",
+  "Revoked API Keys": "Отозванные API-ключи",
+  "Revoked keys cannot be used. They stay here for audit and reference.": "Отозванные ключи нельзя использовать. Они остаются здесь для аудита и справки.",
+  "No active API keys yet.": "Активных API-ключей пока нет.",
+  "Revoked keys are under the Revoked button.": "Отозванные ключи находятся в разделе «Отозван».",
+  "No revoked API keys.": "Нет отозванных API-ключей.",
+  "Key": "Ключ",
+  "Last Used": "Последнее использование"
 }

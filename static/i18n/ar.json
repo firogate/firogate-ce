@@ -3196,5 +3196,12 @@
   "Disconnect Spark? Customers can no longer pay with Spark. Orders already open still work.": "فصل Spark؟ لن يتمكن العملاء من الدفع عبر Spark. الطلبات المفتوحة تبقى تعمل.",
   "Disconnect this xpub? Customers can no longer pay with Transparent. Orders already open still work.": "فصل xpub؟ لن يتمكن العملاء من الدفع الشفاف. الطلبات المفتوحة تبقى تعمل.",
   "Webhook events and how to check signatures are in the docs.": "أحداث الويب هوك وطريقة التحقق من التوقيع موجودة في الدليل.",
-  "Open webhook docs": "افتح دليل الويب هوك"
+  "Open webhook docs": "افتح دليل الويب هوك",
+  "Revoked API Keys": "مفاتيح API الملغاة",
+  "Revoked keys cannot be used. They stay here for audit and reference.": "لا يمكن استخدام المفاتيح الملغاة. تبقى هنا للتدقيق والرجوع إليها.",
+  "No active API keys yet.": "لا توجد مفاتيح API نشطة بعد.",
+  "Revoked keys are under the Revoked button.": "المفاتيح الملغاة موجودة ضمن زر \"مُلغى\".",
+  "No revoked API keys.": "لا توجد مفاتيح API ملغاة.",
+  "Key": "المفتاح",
+  "Last Used": "آخر استخدام"
 }

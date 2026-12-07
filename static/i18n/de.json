@@ -1606,5 +1606,13 @@
   "Disconnect Spark? Customers can no longer pay with Spark. Orders already open still work.": "Spark trennen? Kunden können dann nicht mehr mit Spark zahlen. Offene Bestellungen funktionieren weiter.",
   "Disconnect this xpub? Customers can no longer pay with Transparent. Orders already open still work.": "Diesen xpub trennen? Kunden können dann nicht mehr transparent zahlen. Offene Bestellungen funktionieren weiter.",
   "Webhook events and how to check signatures are in the docs.": "Webhook-Ereignisse und die Signaturprüfung stehen in der Doku.",
-  "Open webhook docs": "Webhook-Doku öffnen"
+  "Open webhook docs": "Webhook-Doku öffnen",
+  "Revoked": "Widerrufen",
+  "Revoked API Keys": "Widerrufene API-Schlüssel",
+  "Revoked keys cannot be used. They stay here for audit and reference.": "Widerrufene Schlüssel können nicht verwendet werden. Sie bleiben hier für Prüfung und Nachvollziehbarkeit.",
+  "No active API keys yet.": "Noch keine aktiven API-Schlüssel.",
+  "Revoked keys are under the Revoked button.": "Widerrufene Schlüssel finden Sie unter der Schaltfläche „Widerrufen“.",
+  "No revoked API keys.": "Keine widerrufenen API-Schlüssel.",
+  "Key": "Schlüssel",
+  "Last Used": "Zuletzt verwendet"
 }
