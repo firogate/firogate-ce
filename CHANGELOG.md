@@ -1,6 +1,43 @@
 # Changelog
 
-Current: **API v1.2** · **App 0.1.2**
+Current: **API v1.2** · **App 0.1.5**
+
+---
+
+## [0.1.5] 2026-12 App 0.1.5
+
+### API
+#### Added
+- Webhook test endpoint: `POST /api/webhooks/test`. Using your API key, it sends one signed `webhook.test` event to the webhook URL saved in FiroGate, so you can check delivery and signatures without waiting for a real payment.
+- Dashboard search now matches receiving addresses and amounts, not just payment ID, TxID, order and email. Short fragments of an ID or address work too.
+
+#### Changed
+- Event and test webhooks share the same delivery code, so both validate the destination URL and sign the raw body the same way.
+- CMC price parsing tolerates both object and list response shapes and finds FIRO by symbol.
+
+#### Fixed
+- Live USD prices no longer disappear when the CMC v3 response format changes.
+
+### App
+#### Added
+- Webhook page: a Test button that sends a sample event, plus a link to the webhook docs.
+- Payments search box and an upgraded search modal: find payments by ID, TxID, address, order, email or amount, and open the payment directly.
+- Revoked API keys now live in their own modal with a count, separate from active keys.
+- Checkout theme preview runs inside the dashboard, with colour suggestions and a readability warning while editing.
+- QR code is behind a button in every checkout theme, so all 25 styles stay clean.
+- Section title bands across the dashboard.
+- Fresh checkout theme thumbnails.
+
+#### Changed
+- Clearer Payment methods page: a short description for each method, a visible on/off state, and details shown as a small table.
+- Tighter sidebar and simpler About page; the theme toggle is now a plain icon.
+- Simpler sign-in and registration screens, with duplicate branding and unused links removed.
+- Landing page uses the updated checkout screenshots.
+- Filled in missing translations and removed unused strings for Arabic, German, Russian and Chinese.
+
+#### Fixed
+- Telegram: the connection badge no longer resets to "Loading…", the notification label toggles the switch, and reopening a used connect link replies "already connected".
+- Theme thumbnails get a cache-busting version, so new images show immediately.
 
 ---
 
