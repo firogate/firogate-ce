@@ -30,6 +30,7 @@ from app.api import api_keys as api_keys_api
 from app.api import reports as reports_api
 from app.api import panel_tools_api
 from app.api import internal as internal_api
+from app.api import webhooks as webhooks_api
 
 # Security-headers middleware. Pure ASGI (not BaseHTTPMiddleware) so it never
 # buffers/re-wraps the response body — BaseHTTPMiddleware's call_next() opens
@@ -529,6 +530,7 @@ app.include_router(auth_fb.router)
 app.include_router(telegram_webhook.router)
 app.include_router(payments.public_router)
 app.include_router(payments.router)
+app.include_router(webhooks_api.router)
 app.include_router(refunds_api.router)
 app.include_router(recurring_api.router)
 app.include_router(xpub_api.router)

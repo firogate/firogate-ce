@@ -92,7 +92,7 @@
   .tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border-2); font-size: .8rem; font-weight: 600; color: var(--text-2); }
   .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
   .hero h1 { margin: 22px auto 16px; max-width: 780px; font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; }
-  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero h1 em { font-style: normal; color: #9B1C2E; }
   .hero p { margin: 0 auto; max-width: 520px; font-size: clamp(1rem, 1.6vw, 1.15rem); color: var(--text-2); }
   .hero-cta { display: flex; justify-content: center; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
 
@@ -101,10 +101,11 @@
   .frame-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--border); }
   .frame-bar span { width: 9px; height: 9px; border-radius: 50%; background: var(--border-2); }
   .frame-bar code { margin-inline-start: 12px; font: 400 .72rem var(--mono); color: var(--text-3); }
-  .phone { border: 1px solid var(--border-2); border-radius: 28px; background: #000; padding: 6px; overflow: hidden; }
+  .phone { border: 1px solid var(--border-2); border-radius: 28px; background: #000; padding: 2px; overflow: hidden; }
   .phone img { border-radius: 22px; width: 100%; aspect-ratio: 390 / 740; object-fit: cover; object-position: top; }
   .stage .phone { position: absolute; right: -14px; bottom: 0; width: 22%; min-width: 150px; }
-
+  .row .frame { border: 1px solid var(--border-2); border-radius: 18px; background: var(--surface); overflow: hidden;}
+  .row .frame img { display: block; width: 100%; height: auto;}
   .facts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 40px; }
   .fact { padding: 26px 20px; text-align: center; }
   .fact + .fact { border-inline-start: 1px solid var(--border); }
@@ -206,6 +207,44 @@
     .sheet, .sheet-bg { transition: none; }
   }
 
+  .row > .copy {
+      position: relative;
+      isolation: isolate;
+      padding: 28px 30px;
+  }
+  .row > .copy::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: #9B1C2E;
+      clip-path: polygon(
+          5% 0,
+          95% 0,
+          100% 50%,
+          95% 100%,
+          5% 100%,
+          0 50%
+      );
+  }
+  .row > .copy .kicker,
+  .row > .copy h3,
+  .row > .copy p {
+      background: transparent;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+  }
+  .row > .copy .kicker {
+      color: #aeb9bb;
+  }
+  .row > .copy h3 {
+      color: #f5f7f7;
+  }
+  .row > .copy p {
+      color: #b8c0c2;
+  }
+
   @font-face { font-family: "Outfit"; font-weight: 100 900; font-display: swap; src: url("{{ '/static/fonts/gf-outfit-300.woff2'|bust }}") format("woff2"); }
   :root { --font-d: "Outfit", "Inter", -apple-system, "Segoe UI", sans-serif; --surface-2: #191E20; --ink: #031517; }
   [data-theme="light"] { --surface-2: #E9EDED; --bg: #F1F3F3; }
@@ -255,7 +294,7 @@
   .cta-tile .hero-cta { margin-top: 0; }
   .cta-tile .btn-main { background: var(--ink); color: #fff; }
   .cta-tile .btn-main:hover { background: #0B2A2D; }
-  .cta-tile .btn-line { background: rgba(3,21,23,.14); color: var(--ink); }
+  .cta-tile .btn-line { background: rgba(189, 221, 224, 0.14); color: var(--ink); }
   .cta-tile .btn-line:hover { background: rgba(3,21,23,.22); }
   .cta-tile .globe { position: absolute; z-index: 0; top: 50%; inset-inline-end: -110px; transform: translateY(-50%); width: 520px; height: 520px; color: var(--ink); opacity: .32; }
   footer { border-top: 0; }
@@ -435,11 +474,11 @@
         <p>Your colours, your logo, your store name.</p>
       </div>
       <div class="styles rv">
-        <figure><div class="phone"><img src="{{ '/static/images/landing/checkout-fintech.webp'|bust }}" width="600" height="1298" alt="Fintech checkout" loading="lazy"></div><figcaption>Fintech</figcaption></figure>
+        <figure><div class="phone"><img src="{{ '/static/images/landing/checkout-fintech.webp'|bust }}" width="600" height="1298" alt="Fintech checkout" loading="lazy"></div><figcaption>Gym</figcaption></figure>
         <figure><div class="phone"><img src="{{ '/static/images/landing/checkout-receipt.webp'|bust }}" width="600" height="1298" alt="Receipt checkout" loading="lazy"></div><figcaption>Receipt</figcaption></figure>
         <figure><div class="phone"><img src="{{ '/static/images/landing/checkout-brutalist.webp'|bust }}" width="600" height="1298" alt="Brutalist checkout" loading="lazy"></div><figcaption>Brutalist</figcaption></figure>
-        <figure><div class="phone"><img src="{{ '/static/images/landing/checkout-newspaper.webp'|bust }}" width="600" height="1298" alt="Newspaper checkout" loading="lazy"></div><figcaption>Newspaper</figcaption></figure>
-        <figure><div class="phone"><img src="{{ '/static/images/landing/checkout-zen.webp'|bust }}" width="600" height="1298" alt="Zen checkout" loading="lazy"></div><figcaption>Zen</figcaption></figure>
+        <figure><div class="phone"><img src="{{ '/static/images/landing/checkout-newspaper.webp'|bust }}" width="600" height="1298" alt="Newspaper checkout" loading="lazy"></div><figcaption>Glass</figcaption></figure>
+        <figure><div class="phone"><img src="{{ '/static/images/landing/checkout-zen.webp'|bust }}" width="600" height="1298" alt="Zen checkout" loading="lazy"></div><figcaption>Pixel</figcaption></figure>
       </div>
       <div class="more rv"><a class="btn btn-line" href="https://demo.firogate.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg> Try them live</a></div>
     </div>

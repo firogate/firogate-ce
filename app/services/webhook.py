@@ -337,34 +337,69 @@ async def fire_cancellation_webhook(db: AsyncSession, payment: Payment, cancelle
 
 
 
+async def deliver_event_webhook(
+    webhook_url: str | None,
+    webhook_secret_enc: str | None,
+    event: str,
+    base_payload: dict,
+) -> dict:
+    """Send one signed event to the merchant's registered webhook URL."""
+    if not webhook_url:
+        return {"ok": False, "message": "No webhook URL configured."}
+
+    secret = ""
+    if webhook_secret_enc:
+        try:
+            secret = decrypt_field(webhook_secret_enc)
+        except Exception:
+            logger.warning(f"deliver_event_webhook({event}): could not decrypt webhook secret")
+            secret = ""
+
+    if event == "webhook.test" and not secret:
+        return {"ok": False, "message": "No readable webhook secret configured in FiroGate."}
+
+    url = webhook_url
+    try:
+        from app.core.validators import validate_url as _validate_webhook_url
+        url = await _validate_webhook_url(url, "webhook_url") or url
+        delivery_url, extra_headers, extra_kwargs = await _resolve_delivery(url)
+    except Exception:
+        logger.warning(f"deliver_event_webhook({event}): webhook URL points to a disallowed host, skipping")
+        return {"ok": False, "message": "Webhook URL points to a disallowed host."}
+
+    payload = build_webhook_payload(dict(base_payload, event=event))
+    sig = sign_webhook(payload, secret) if secret else ""
+    headers = _build_headers(event, sig, payload)
+    headers.update(extra_headers)
+
+    try:
+        async with _build_client(url) as c:
+            r = await c.post(delivery_url, content=webhook_body(payload), headers=headers, **extra_kwargs)
+        ok = 200 <= r.status_code < 300
+        if ok:
+            logger.info(f"Event webhook ({event}) → {url[:50]} status={r.status_code}")
+        else:
+            logger.warning(f"Event webhook ({event}) → {url[:50]} returned HTTP {r.status_code}")
+        return {
+            "ok": ok,
+            "status_code": r.status_code,
+            "message": f"Delivered HTTP {r.status_code}" if ok else f"Webhook endpoint returned HTTP {r.status_code}.",
+        }
+    except Exception as e:
+        logger.warning(f"deliver_event_webhook({event}) failed: {e}")
+        return {"ok": False, "message": "Delivery failed."}
+
+
 async def fire_event_webhook(merchant_id: str, event: str, base_payload: dict) -> None:
     from app.core.database import AsyncSessionLocal
     try:
         async with AsyncSessionLocal() as db:
             res = await db.execute(select(User).where(User.id == merchant_id))
             merchant = res.scalar_one_or_none()
-            if not merchant or not merchant.webhook_url:
+            if not merchant:
                 return
-            secret = ""
-            if merchant.webhook_secret_enc:
-                try:
-                    secret = decrypt_field(merchant.webhook_secret_enc)
-                except Exception:
-                    pass
-        url = merchant.webhook_url
-        try:
-            from app.core.validators import validate_url as _validate_webhook_url
-            url = await _validate_webhook_url(url, "webhook_url") or url
-            delivery_url, extra_headers, extra_kwargs = await _resolve_delivery(url)
-        except Exception:
-            logger.warning(f"fire_event_webhook({event}): webhook URL points to a disallowed host, skipping")
-            return
-        payload = build_webhook_payload(dict(base_payload, event=event))
-        sig = sign_webhook(payload, secret) if secret else ""
-        headers = _build_headers(event, sig, payload)
-        headers.update(extra_headers)
-        async with _build_client(url) as c:
-            r = await c.post(delivery_url, content=webhook_body(payload), headers=headers, **extra_kwargs)
-        logger.info(f"Event webhook ({event}) → {url[:50]} status={r.status_code}")
+            webhook_url = merchant.webhook_url
+            webhook_secret_enc = merchant.webhook_secret_enc
+        await deliver_event_webhook(webhook_url, webhook_secret_enc, event, base_payload)
     except Exception as e:
         logger.warning(f"fire_event_webhook({event}) failed: {e}")

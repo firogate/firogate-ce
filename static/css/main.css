@@ -1560,6 +1560,7 @@ body {
 #modal-create-key,
 #modal-key-secret,
 #modal-revoke,
+#modal-revoked-keys,
 #connect-popup {
   backdrop-filter:none;
   -webkit-backdrop-filter:none;
