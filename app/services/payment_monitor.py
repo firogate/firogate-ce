@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import AsyncSessionLocal
 from app.core.config import get_settings
 from app.models.models import Payment, PaymentStatus, User, PaymentAuditLog, PaymentAuditEvent
-from app.services.firo_rpc import get_rpc, FiroRPCError
 from app.services.webhook import fire_webhook
 
 settings = get_settings()
@@ -285,8 +284,9 @@ async def verify_manual_txhash(payment_id: str, txhash: str) -> dict:
 
         remaining = max(0.0, p.amount_firo - (p.amount_received or 0))
 
-        rpc    = get_rpc()
-        valid, confs, received = await rpc.verify_utxo(
+        from app.services.chain_backend import get_transparent_provider
+        provider = await get_transparent_provider(db)
+        valid, confs, received = await provider.verify_utxo(
             txid=txhash, vout=0,
             address=p.receiving_address,
             amount=remaining,
@@ -320,14 +320,10 @@ async def verify_manual_txhash(payment_id: str, txhash: str) -> dict:
         # scanner's historical-rejection check (payment_engine.py) so a stale
         # transaction to a reused address can't confirm a brand-new invoice.
         try:
-            tx_detail = await rpc.get_transaction(txhash)
-            blockhash = tx_detail.get("blockhash")
-            coin_time = tx_detail.get("blocktime") or tx_detail.get("time")
-            coin_height = None
-            if blockhash:
-                header = await rpc.get_block_header(blockhash)
-                coin_height = header.get("height")
-        except FiroRPCError:
+            tx_info = await provider.transaction_info(txhash)
+            coin_height = tx_info.get("height")
+            coin_time = tx_info.get("time")
+        except Exception:
             coin_height, coin_time = None, None
 
         p_created = p.created_at

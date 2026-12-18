@@ -529,4 +529,118 @@ async function saveDiagSettings() {
   }
 }
 
+function _exToggle(checked) {
+  const slider = document.getElementById('ex-enabled-slider');
+  if (!slider) return;
+  slider.style.background = checked ? 'var(--brand)' : 'var(--bg4)';
+  slider.innerHTML = '<span style="position:absolute;height:18px;width:18px;left:' + (checked ? '23px' : '3px') + ';bottom:2px;background:white;border-radius:50%;transition:.2s"></span>';
+}
+
+function _exBody() {
+  const val = function(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  const body = {
+    enabled: !!document.getElementById('ex-enabled')?.checked,
+    host: val('ex-host'),
+    port: parseInt(val('ex-port') || '50002', 10),
+    use_ssl: val('ex-ssl') !== '0',
+    network: val('ex-network') || 'mainnet',
+    timeout: parseFloat(val('ex-timeout') || '10'),
+    auth_user: val('ex-auth-user'),
+  };
+  const password = document.getElementById('ex-auth-password')?.value || '';
+  if (password) body.auth_password = password;
+  return body;
+}
+
+async function loadElectrumxSettings() {
+  try {
+    const r = await panelFetch('/api/panel/electrumx/settings');
+    if (!r.ok) return;
+    const d = await r.json();
+    const enabled = document.getElementById('ex-enabled');
+    if (enabled) enabled.checked = !!d.enabled;
+    _exToggle(!!d.enabled);
+    const set = function(id, value) { const el = document.getElementById(id); if (el && value != null) el.value = value; };
+    set('ex-host', d.host);
+    set('ex-port', d.port);
+    set('ex-ssl', d.use_ssl ? '1' : '0');
+    set('ex-network', d.network);
+    set('ex-timeout', d.timeout);
+    set('ex-auth-user', d.auth_user);
+    const hint = document.getElementById('ex-auth-hint');
+    if (hint) hint.textContent = d.auth_configured ? 'Saved credential is encrypted.' : '';
+    const pill = document.getElementById('ex-backend-pill');
+    if (pill) {
+      pill.className = 'dx-pill ' + (d.enabled ? 'lv-ok' : 'lv-off');
+      pill.textContent = d.enabled ? 'ElectrumX' : 'RPC';
+    }
+  } catch (e) {}
+}
+
+async function saveElectrumxSettings() {
+  const ab = document.getElementById('ex-settings-ab');
+  if (ab) ab.innerHTML = '';
+  try {
+    const r = await panelFetch('/api/panel/electrumx/settings', {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(_exBody())
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (ab) ab.innerHTML = '<div class="alert al-err mt2">' + escHtml(d.detail || 'Failed to save.') + '</div>';
+      return;
+    }
+    await loadElectrumxSettings();
+    const pw = document.getElementById('ex-auth-password');
+    if (pw) pw.value = '';
+    if (window.Toast) Toast.success('Firo Network settings saved.');
+  } catch (e) {
+    if (ab) ab.innerHTML = '<div class="alert al-err mt2">Network error.</div>';
+  }
+}
+
+function _exRenderResult(d) {
+  const box = document.getElementById('ex-test-result');
+  if (!box) return;
+  const level = d.ok ? 'ok' : 'bad';
+  const rows = [
+    ['Status', d.ok ? 'Connected' : 'Failed'],
+    ['Server version', d.server_version || '--'],
+    ['Protocol', d.protocol_version || '--'],
+    ['Network', d.network || '--'],
+    ['Sync height', d.latest_block_height != null ? Number(d.latest_block_height).toLocaleString() : '--'],
+    ['Genesis hash', d.genesis_hash || '--'],
+    ['Message', d.message || ''],
+  ];
+  box.innerHTML = rows.map(function(row) {
+    return '<div class="diag-check"><span class="diag-check-dot ' + level + '"></span>'
+      + '<span class="diag-check-label">' + escHtml(row[0]) + '</span>'
+      + '<span class="diag-check-val">' + escHtml(row[1]) + '</span></div>';
+  }).join('');
+}
+
+async function testElectrumxConnection() {
+  const ab = document.getElementById('ex-settings-ab');
+  if (ab) ab.innerHTML = '';
+  _exRenderResult({ ok: false, message: window.t ? window.t('Testing…') : 'Testing…' });
+  try {
+    const r = await panelFetch('/api/panel/electrumx/test', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(_exBody())
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      _exRenderResult({ ok: false, message: d.detail || 'Test failed.' });
+      return;
+    }
+    _exRenderResult(d);
+  } catch (e) {
+    _exRenderResult({ ok: false, message: 'Network error.' });
+  }
+}
+
+document.getElementById('ex-enabled')?.addEventListener('change', function() {
+  _exToggle(!!this.checked);
+});
+
 {% endmacro %}

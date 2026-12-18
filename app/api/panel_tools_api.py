@@ -19,6 +19,13 @@ from app.core.system_settings import (
     get_setting, set_setting,
 )
 from app.models.models import User, UserRole, Payment, PaymentStatus
+from app.services.electrumx_client import ElectrumXClient, ElectrumXConfig
+from app.services.electrumx_config import (
+    get_electrumx_config,
+    public_electrumx_config,
+    save_electrumx_config,
+    validate_electrumx_config,
+)
 
 router = APIRouter(prefix="/api/panel", tags=["panel"])
 settings = get_settings()
@@ -153,6 +160,78 @@ async def update_settings_bundle(
     if body.landing_home is not None:
         await set_setting(db, LANDING_HOME_KEY, "1" if body.landing_home else "0")
     return await get_settings_bundle(operator, db)
+
+
+@router.get("/electrumx/settings")
+async def get_electrumx_settings(
+    operator: User = Depends(require_operator),
+    db: AsyncSession = Depends(get_db),
+):
+    return public_electrumx_config(await get_electrumx_config(db))
+
+
+class ElectrumXSettingsIn(BaseModel):
+    enabled: bool | None = None
+    host: str | None = None
+    port: int | None = None
+    use_ssl: bool | None = None
+    network: str | None = None
+    timeout: float | None = None
+    auth_user: str | None = None
+    auth_password: str | None = None
+
+
+def _merge_electrumx_body(current: dict, body: ElectrumXSettingsIn) -> dict:
+    values = dict(current)
+    for field in ("enabled", "host", "port", "use_ssl", "network", "timeout", "auth_user", "auth_password"):
+        value = getattr(body, field)
+        if value is None:
+            continue
+        if field == "auth_password" and value == "":
+            continue
+        values[field] = value
+    return values
+
+
+@router.patch("/electrumx/settings")
+async def update_electrumx_settings(
+    body: ElectrumXSettingsIn,
+    operator: User = Depends(require_operator),
+    db: AsyncSession = Depends(get_db),
+):
+    current = await get_electrumx_config(db)
+    values = _merge_electrumx_body(current, body)
+    try:
+        saved = await save_electrumx_config(db, values)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    return public_electrumx_config(saved)
+
+
+@router.post("/electrumx/test")
+async def test_electrumx_connection(
+    body: ElectrumXSettingsIn = None,
+    operator: User = Depends(require_operator),
+    db: AsyncSession = Depends(get_db),
+):
+    current = await get_electrumx_config(db)
+    values = _merge_electrumx_body(current, body) if body else current
+    try:
+        cfg = validate_electrumx_config(values)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    if not cfg.get("host"):
+        return {"ok": False, "message": "Enter an ElectrumX host first."}
+    client = ElectrumXClient(ElectrumXConfig(
+        host=cfg["host"],
+        port=cfg["port"],
+        network=cfg["network"],
+        use_ssl=cfg["use_ssl"],
+        timeout=cfg["timeout"],
+        auth_user=cfg["auth_user"],
+        auth_password=cfg["auth_password"],
+    ))
+    return await client.test_connection()
 
 
 _PROCESS_STARTED_AT = time.time()

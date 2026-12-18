@@ -703,7 +703,7 @@ html body .pm-meta { font-family: var(--font); font-size: .82rem; }
 html body .pm-kv { padding: 11px 0; font-size: .86rem; color: var(--t3); }
 html body .pm-kv code, html body .pm-kv b { font-size: .82rem; }
 html body .pm-kv b { font-family: var(--font); font-weight: 600; font-size: .9rem; }
-html body .pm-remove { margin-top: 8px; font-size: .86rem; color: var(--t3); }
+html body .pm-remove { margin-top: 8px; font-size: .86rem; }
 html body .pm-line, html body .pm-hint { font-size: .84rem; }
 html body .pm-default { margin-top: 14px; padding: 14px 22px; border: 0; border-radius: var(--rA); background: var(--bg2); font-size: .94rem; }
 html body .pm-seg { border: 0; background: var(--bg3); padding: 3px; border-radius: 10px; }
@@ -1011,8 +1011,8 @@ html body .pm-copy:hover { color: var(--t1); background: var(--bg2); }
 html body .pm-copy .ico { width: 15px; height: 15px; }
 html body .pm-offnote { display: none; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--bg2); color: var(--t2); font-size: .84rem; }
 html body .pm-card.pm-off .pm-offnote { display: block; }
-html body .pm-remove { display: inline-flex; align-items: center; height: 34px; margin-top: 14px; margin-inline-start: -12px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--red); font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; }
-html body .pm-remove:hover { background: rgba(239, 68, 68, .1); color: var(--red); }
+html body .pm-remove { display: inline-flex; align-items: center; height: 34px; margin-top: 10px; padding: 0 12px; border: 1px solid rgba(239, 68, 68, .2); border-radius: 8px; background: rgba(239, 68, 68, .06); color: var(--red); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s;}
+html body .pm-remove:hover {background: rgba(239, 68, 68, .13); border-color: rgba(239, 68, 68, .4);}
 html body .pm-default { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 html body .pm-default-t { font-weight: 600; color: var(--t1); }
 html body .pm-default-s { font-size: .84rem; color: var(--t3); margin-top: 2px; }

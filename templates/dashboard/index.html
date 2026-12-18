@@ -521,6 +521,16 @@ html[data-theme="light"] #sb-profile-popup{
             </div>
           </div>
           {% if is_operator %}
+          <div class="ni-group" data-ni-node="sec-network">
+            <div class="ni-row">
+              <button class="ni" onclick="go('sec','sb-sec','mb-sec');secTab('network')">
+                {{ icon('network', 'ico') }}
+                <span class="ni-label" data-i18n="Firo Network">Firo Network</span>
+              </button>
+            </div>
+          </div>
+          {% endif %}
+          {% if is_operator %}
           <div class="ni-group" data-ni-node="sec-diag">
             <div class="ni-row">
               <button class="ni" onclick="go('sec','sb-sec','mb-sec');secTab('diag')">
@@ -958,7 +968,7 @@ html[data-theme="light"] #sb-profile-popup{
           <button type="button" class="pm-switch" id="pm-spark-toggle" role="switch" aria-checked="false" aria-label="Spark at checkout" data-i18n-aria-label="Spark at checkout" onclick="pmToggle('spark', this)"><i></i></button>
         </label>
       </header>
-      <p class="pm-desc" data-i18n="Customers pay privately. The amount and sender stay hidden.">Customers pay privately. The amount and sender stay hidden.</p>
+
 
       <div id="spark-loading"><div class="skel-line" style="width:60%;height:12px;margin:14px 0"></div></div>
 
@@ -989,7 +999,6 @@ html[data-theme="light"] #sb-profile-popup{
           <button type="button" class="pm-switch" id="pm-transparent-toggle" role="switch" aria-checked="false" aria-label="Transparent at checkout" data-i18n-aria-label="Transparent at checkout" onclick="pmToggle('transparent', this)"><i></i></button>
         </label>
       </header>
-      <p class="pm-desc" data-i18n="Works with any Firo wallet. Each order gets a new address.">Works with any Firo wallet. Each order gets a new address.</p>
 
       <div id="xp-empty">
         <label class="flabel" for="xp-input" data-i18n="Wallet xpub">Wallet xpub</label>
@@ -1541,6 +1550,47 @@ html[data-theme="light"] #sb-profile-popup{
     </div>
     </div>
 
+    {% if is_operator %}
+    <div class="sec-pane" id="sec-pane-network" style="display:none">
+      <div class="card" style="margin-bottom:18px" data-testid="firo-network-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <h3 style="margin:0;font-size:.95rem" data-i18n="Firo Network">Firo Network</h3>
+          <span class="dx-pill lv-off" id="ex-backend-pill">RPC</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--t3);line-height:1.6;margin:0 0 18px 0" data-i18n="Use an ElectrumX server for transparent address monitoring. Firo Core RPC remains active for Spark and as an automatic fallback.">Use an ElectrumX server for transparent address monitoring. Firo Core RPC remains active for Spark and as an automatic fallback.</p>
+        <div id="ex-settings-ab"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
+          <label for="ex-enabled" style="font-size:.85rem;color:var(--t1)" data-i18n="Use ElectrumX for transparent payments">Use ElectrumX for transparent payments</label>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0">
+            <input type="checkbox" id="ex-enabled" style="opacity:0;width:0;height:0;position:absolute">
+            <span id="ex-enabled-slider" style="position:absolute;cursor:pointer;inset:0;background:var(--bg4);border-radius:24px;transition:.2s;border:1px solid var(--bw)"></span>
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px">
+          <div class="fg"><label class="flabel" for="ex-host" data-i18n="Server host">Server host</label><input id="ex-host" class="finput" maxlength="253" placeholder="electrum.example.com" autocomplete="off" spellcheck="false"></div>
+          <div class="fg"><label class="flabel" for="ex-port" data-i18n="Port">Port</label><input id="ex-port" class="finput" type="number" min="1" max="65535" value="50002"></div>
+          <div class="fg"><label class="flabel" for="ex-ssl" data-i18n="Connection">Connection</label><select id="ex-ssl" class="finput fselect"><option value="1" data-i18n="SSL / TLS">SSL / TLS</option><option value="0" data-i18n="Plain TCP">Plain TCP</option></select></div>
+          <div class="fg"><label class="flabel" for="ex-network" data-i18n="Firo network">Firo network</label><select id="ex-network" class="finput fselect"><option value="mainnet" data-i18n="Mainnet">Mainnet</option><option value="testnet" data-i18n="Testnet">Testnet</option></select></div>
+          <div class="fg"><label class="flabel" for="ex-timeout" data-i18n="Timeout (seconds)">Timeout (seconds)</label><input id="ex-timeout" class="finput" type="number" min="1" max="60" value="10"></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:6px">
+          <div class="fg"><label class="flabel" for="ex-auth-user" data-i18n="Username (reserved)">Username (reserved)</label><input id="ex-auth-user" class="finput" maxlength="128" autocomplete="off" spellcheck="false"></div>
+          <div class="fg"><label class="flabel" for="ex-auth-password" data-i18n="Password (reserved)">Password (reserved)</label><input id="ex-auth-password" class="finput" type="password" maxlength="256" autocomplete="new-password" placeholder="••••••••"></div>
+        </div>
+        <p style="font-size:.75rem;color:var(--t3);line-height:1.6;margin:0 0 14px 0" data-i18n="ElectrumX does not authenticate clients. These optional values are encrypted at rest but are not sent to the server.">ElectrumX does not authenticate clients. These optional values are encrypted at rest but are not sent to the server.</p>
+
+        <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px">
+          <button class="btn btn-y btn-sm" id="ex-save" onclick="saveElectrumxSettings()"><span data-i18n="Save">Save</span></button>
+          <button class="btn btn-o btn-sm" id="ex-test" onclick="testElectrumxConnection()"><span data-i18n="Test Connection">Test Connection</span></button>
+          <span id="ex-auth-hint" class="dx-muted" style="font-size:.75rem"></span>
+        </div>
+        <div id="ex-test-result"></div>
+      </div>
+    </div>
+    {% endif %}
     {% if is_operator %}
     <div class="sec-pane" id="sec-pane-diag" style="display:none">
     <div data-testid="diag-health-card">
@@ -2440,6 +2490,7 @@ const SEC_SECTION_TITLES = {
   tfa:      'Secure 2FA',
   reports:  'My Reports',
   onboarding: 'Getting Started',
+  network:  'Firo Network',
   diag:     'Diagnostics',
 };
 const SEC_SECTION_SUBS = {
@@ -2451,6 +2502,7 @@ const SEC_SECTION_SUBS = {
   tfa:      'Add a code from your phone to every sign-in.',
   reports:  'Problems and ideas you sent us.',
   onboarding: 'A short tour of the main steps.',
+  network:  'ElectrumX backend for transparent address monitoring.',
   diag:     'Node, server and payment health. Updates every 30 seconds.',
 };
 function _secSectionTitle(id) {
@@ -2495,6 +2547,7 @@ function secTab(id) {
     if (typeof loadDiagnostics === 'function') loadDiagnostics();
     if (typeof loadDiagSettings === 'function') loadDiagSettings();
   }
+  if (id === 'network' && typeof loadElectrumxSettings === 'function') loadElectrumxSettings();
 
   const parentNode = scope.id === 'account-wrap' ? 'account' : 'sec';
   const parentBtnId = scope.id === 'account-wrap' ? 'sb-account' : 'sb-sec';

@@ -22,41 +22,6 @@ def _aware(dt):
     return dt
 
 
-async def _credits_from_index(rpc, addresses: list[str]) -> dict[str, list[dict]]:
-    out: dict[str, list[dict]] = {a: [] for a in addresses}
-    deltas = await rpc.call("getaddressdeltas", {"addresses": addresses})
-    for d in deltas or []:
-        if int(d.get("satoshis", 0)) > 0 and d.get("address") in out:
-            out[d["address"]].append({
-                "txid": d["txid"], "vout": int(d.get("index", 0)),
-                "sats": int(d["satoshis"]), "height": d.get("height"), "time": None,
-            })
-    mem = await rpc.call("getaddressmempool", {"addresses": addresses})
-    for d in mem or []:
-        if int(d.get("satoshis", 0)) > 0 and d.get("address") in out:
-            out[d["address"]].append({
-                "txid": d["txid"], "vout": int(d.get("index", 0)),
-                "sats": int(d["satoshis"]), "height": None, "time": d.get("timestamp"),
-            })
-    return out
-
-
-async def _credits_from_wallet(rpc, addresses: list[str], tip: int | None) -> dict[str, list[dict]]:
-    out: dict[str, list[dict]] = {a: [] for a in addresses}
-    rows = await rpc.call("listunspent", 0, 9999999, addresses, True)
-    for u in rows or []:
-        addr = u.get("address")
-        if addr not in out:
-            continue
-        confs = int(u.get("confirmations", 0))
-        height = (tip - confs + 1) if (tip is not None and confs > 0) else None
-        out[addr].append({
-            "txid": u["txid"], "vout": int(u.get("vout", 0)),
-            "sats": int(round(float(u.get("amount", 0)) * 1e8)), "height": height, "time": None,
-        })
-    return out
-
-
 async def _apply(db, payment: Payment, credits: list[dict], tip: int | None, now: datetime) -> None:
     from app.core.payment_policy import resolve_tolerance_firo
     from app.services.payment_monitor import _confirm_payment, _write_audit_log
@@ -131,7 +96,7 @@ async def _apply(db, payment: Payment, credits: list[dict], tip: int | None, now
 
 
 async def check_transparent_payments() -> None:
-    from app.services.firo_rpc import get_rpc
+    from app.services.chain_backend import get_transparent_provider
     now = datetime.now(timezone.utc)
     _state["checked_at"] = now.isoformat()
     try:
@@ -143,9 +108,10 @@ async def check_transparent_payments() -> None:
             payments = res.scalars().all()
             if not payments:
                 return
-            rpc = get_rpc()
+            provider = await get_transparent_provider(db)
+            _state["backend"] = provider.name
             try:
-                tip = await rpc.get_block_count()
+                tip = await provider.get_tip_height()
             except Exception:
                 tip = None
             addresses = sorted({p.transparent_address for p in payments if p.transparent_address})
@@ -154,15 +120,15 @@ async def check_transparent_payments() -> None:
                 _state["mode"] = None
             if _state["mode"] in (None, "index"):
                 try:
-                    credits = await _credits_from_index(rpc, addresses)
+                    credits = await provider.get_credits_index(addresses)
                     _state["mode"] = "index"
                 except Exception as e:
                     _state["last_error"] = str(e)[:160]
                     _state["mode"] = "wallet"
                     _state["mode_at"] = now.timestamp()
             if credits is None:
-                credits = await _credits_from_wallet(rpc, addresses, tip)
-            _state["last_error"] = None
+                credits = await provider.get_credits_wallet(addresses, tip)
+            _state["last_error"] = getattr(provider, "last_error", None)
             for p in payments:
                 found = credits.get(p.transparent_address) or []
                 if found:

@@ -7,6 +7,14 @@ HIDE_AUTH_PAGES_KEY = "hide_auth_pages"
 REQUIRED_CONFIRMATIONS_KEY = "required_confirmations"
 PAYMENT_TIMEOUT_MINUTES_KEY = "payment_timeout_minutes"
 LANDING_HOME_KEY = "landing_home"
+ELECTRUMX_ENABLED_KEY = "electrumx_enabled"
+ELECTRUMX_HOST_KEY = "electrumx_host"
+ELECTRUMX_PORT_KEY = "electrumx_port"
+ELECTRUMX_SSL_KEY = "electrumx_ssl"
+ELECTRUMX_NETWORK_KEY = "electrumx_network"
+ELECTRUMX_TIMEOUT_KEY = "electrumx_timeout"
+ELECTRUMX_AUTH_USER_KEY = "electrumx_auth_user_enc"
+ELECTRUMX_AUTH_PASSWORD_KEY = "electrumx_auth_password_enc"
 
 
 async def get_setting(db: AsyncSession, key: str, default: str | None = None) -> str | None:
