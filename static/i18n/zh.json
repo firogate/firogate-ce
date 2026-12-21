@@ -1452,7 +1452,6 @@
   "VOID THIS RECEIPT": "作废此收据",
   "Warm enso circle, airy minimal": "温暖的圆相，空灵极简",
   "Warm shipping card, courier style": "温暖的快递卡片风格",
-  "Watching mempool": "正在监控内存池",
   "White, grid-based, one red line": "白色网格，一条红线",
   "WINDOW CLOSES": "窗口关闭",
   "Your payment has been received.": "已收到您的付款。",
@@ -1612,5 +1611,11 @@
   "Revoked keys are under the Revoked button.": "已吊销的密钥位于“已吊销”按钮下。",
   "No revoked API keys.": "没有已吊销的 API 密钥。",
   "Key": "密钥",
-  "Last Used": "最后使用"
+  "Last Used": "最后使用",
+  "Instant — 0 confirmations": "即时 — 0 次确认",
+  "Fast — 1 confirmation": "快速 — 1 次确认",
+  "Standard — 3 confirmations": "标准 — 3 次确认",
+  "2 confirmations": "2 次确认",
+  "Payment verifying...": "正在验证付款...",
+  "Confirmation": "确认"
 }

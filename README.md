@@ -58,7 +58,7 @@ Export a view key from your wallet, paste it in once. Every checkout gets a fres
 
 ```bash
 git clone https://github.com/firogate/firogate-ce.git
-cd firogate
+cd firogate-ce
 cp .env.example .env
 # fill in your secrets, Firo RPC credentials, and OPERATOR_EMAILS
 docker compose up -d
