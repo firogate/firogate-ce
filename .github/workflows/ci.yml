@@ -4,7 +4,6 @@ on:
   push:
     branches: [ main, stage-gate ]
   pull_request:
-    branches: [ main, stage-gate ]
   workflow_dispatch:
 
 jobs:
