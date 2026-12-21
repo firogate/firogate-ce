@@ -238,7 +238,7 @@ async def payment_stream(
         "status":                 str(p.status),
         "amount_firo":            float(p.amount_firo or 0),
         "confirmations":          int(p.confirmations or 0),
-        "required_confirmations": int(p.required_confirmations or 2),
+        "required_confirmations": int(p.required_confirmations) if p.required_confirmations is not None else 2,
         "expires_at":             p.expires_at.isoformat() if p.expires_at else None,
         "txid":                   p.txid,   # may be set during confirming phase
     }

@@ -1,6 +1,21 @@
 # Changelog
 
-Current: **API v1.2** · **App 0.1.5**
+Current: **API v1.2** · **App 0.1.6**
+
+---
+
+## [0.1.6] 2026-12 App 0.1.6
+
+### App
+#### Changed
+- Finalized payment confirmation policy options to `0, 1, 2, 3` (removed `6`) across dashboard settings, checkout, backend validation/normalization, and i18n.
+- Preserved `0` (instant) handling and mapped legacy/unsupported stored policy values to `3` for compatibility.
+- Unverified Spark mempool sightings now show `Payment verifying... 0/<policy> Confirmation` in checkout (display-only; no credit/webhook behavior change).
+- Updated checkout, auth, landing, and about templates and branding/icon assets.
+
+#### Fixed
+- Removed stray Playful theme progress dots under the cancel action.
+- Fixed site worker build generation and made the generated `site/worker.js` readable.
 
 ---
 

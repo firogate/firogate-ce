@@ -29,8 +29,10 @@ def main() -> None:
     left = re.findall(r"\{\{|\{%", html)
     if left:
         raise SystemExit(f"unrendered template tags left: {len(left)}")
+    html_literal = html.replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${")
     worker = (
-        f"const HTML = {json.dumps(html, ensure_ascii=False)};\n\n"
+        "// Generated from templates/landing_home.html by site/build.py. Do not hand-edit.\n"
+        f"const HTML = `{html_literal}`;\n\n"
         "export default {\n"
         "  async fetch(request, env) {\n"
         "    const path = new URL(request.url).pathname;\n"
