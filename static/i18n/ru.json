@@ -1452,7 +1452,6 @@
   "VOID THIS RECEIPT": "АННУЛИРОВАТЬ ЧЕК",
   "Warm enso circle, airy minimal": "Тёплый круг энсо, воздушный минимализм",
   "Warm shipping card, courier style": "Тёплая карточка доставки, курьерский стиль",
-  "Watching mempool": "Отслеживаем мемпул",
   "White, grid-based, one red line": "Белый, по сетке, одна красная линия",
   "WINDOW CLOSES": "ОКНО ЗАКРОЕТСЯ",
   "Your payment has been received.": "Ваш платёж получен.",
@@ -1614,5 +1613,11 @@
   "Revoked keys are under the Revoked button.": "Отозванные ключи находятся в разделе «Отозван».",
   "No revoked API keys.": "Нет отозванных API-ключей.",
   "Key": "Ключ",
-  "Last Used": "Последнее использование"
+  "Last Used": "Последнее использование",
+  "Instant — 0 confirmations": "Мгновенно — 0 подтверждений",
+  "Fast — 1 confirmation": "Быстро — 1 подтверждение",
+  "Standard — 3 confirmations": "Стандарт — 3 подтверждения",
+  "2 confirmations": "2 подтверждения",
+  "Payment verifying...": "Проверка платежа...",
+  "Confirmation": "Подтверждение"
 }

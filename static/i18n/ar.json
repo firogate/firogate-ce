@@ -2042,7 +2042,6 @@
   "Wallet removed": "أُزيلت المحفظة",
   "Warm shipping card, courier style": "بطاقة شحن دافئة، طراز البريد السريع",
   "Watching blockchain…": "مراقبة سلسلة الكتل…",
-  "Watching mempool": "مراقبة تجمّع المعاملات",
   "We do": "نحن",
   "We do not guarantee:": "نحن لا نضمن:",
   "We hope to welcome you again": "نأمل أن نرحب بك مجدداً",
@@ -3203,5 +3202,11 @@
   "Revoked keys are under the Revoked button.": "المفاتيح الملغاة موجودة ضمن زر \"مُلغى\".",
   "No revoked API keys.": "لا توجد مفاتيح API ملغاة.",
   "Key": "المفتاح",
-  "Last Used": "آخر استخدام"
+  "Last Used": "آخر استخدام",
+  "Instant — 0 confirmations": "فوري — 0 تأكيدات",
+  "Fast — 1 confirmation": "سريع — تأكيد واحد",
+  "Standard — 3 confirmations": "قياسي — 3 تأكيدات",
+  "2 confirmations": "2 تأكيدات",
+  "Payment verifying...": "جاري التحقق من الدفعة...",
+  "Confirmation": "تأكيد"
 }

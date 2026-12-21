@@ -94,6 +94,10 @@ async def create_payment(
     except ValueError as e:
         raise HTTPException(422, str(e))
 
+    from app.core.payment_policy import VALID_CONFIRMATION_POLICIES
+    if body.required_confirmations is not None and body.required_confirmations not in VALID_CONFIRMATION_POLICIES:
+        raise HTTPException(422, "required_confirmations must be one of 0, 1, 2, 3")
+
     # Idempotency: never create a duplicate for the same order_id. If one
     # already exists for this merchant (pending/confirming/confirmed), return
     # it so retries from the merchant's store don't double-charge.
