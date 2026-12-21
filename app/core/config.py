@@ -1,11 +1,13 @@
 from functools import lru_cache
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import model_validator
 import secrets
 import sys
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
     APP_NAME:               str   = "FiroGate"
     SECRET_KEY:             str   = ""
 
@@ -93,9 +95,6 @@ class Settings(BaseSettings):
     FROM_EMAIL:                    str   = ""
     FROM_NAME:                     str   = "FiroGate"
 
-    class Config:
-        env_file = ".env"
-        extra    = "ignore"
 
     @model_validator(mode="after")
     def _validate_critical_secrets(self) -> "Settings":
