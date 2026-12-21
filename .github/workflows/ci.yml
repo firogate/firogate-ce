@@ -15,6 +15,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Verify site worker build
+        run: |
+          python3 site/build.py
+          node --check site/worker.js
+          git diff --exit-code -- site/worker.js
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
