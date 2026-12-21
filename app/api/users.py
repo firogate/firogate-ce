@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.config import get_settings
+from app.core.payment_policy import normalize_confirmation_policy
 
 settings = get_settings()
 from app.core.security import verify_access_token, generate_api_key, generate_webhook_secret, encrypt_field, decrypt_field
@@ -65,7 +66,7 @@ async def profile(request: Request, user: User = Depends(get_current_user)):
         "api_key":          user.api_key,
         "webhook_url":      user.webhook_url,
         "has_webhook_secret": bool(user.webhook_secret_enc),
-        "required_confirmations_policy": user.required_confirmations_policy,
+        "required_confirmations_policy": normalize_confirmation_policy(user.required_confirmations_policy),
         "payment_tolerance_firo":        user.payment_tolerance_firo,
         "totp_enabled":     bool(user.totp_enabled),
         "role":               user.role.value if hasattr(user.role, "value") else str(user.role),
@@ -150,7 +151,7 @@ async def update_payment_policy(
 ):
     from app.core.payment_policy import VALID_CONFIRMATION_POLICIES
     if body.required_confirmations_policy is not None and body.required_confirmations_policy not in VALID_CONFIRMATION_POLICIES:
-        raise HTTPException(422, "required_confirmations_policy must be one of 0, 1, 3, 6")
+        raise HTTPException(422, "required_confirmations_policy must be one of 0, 1, 2, 3")
     if body.payment_tolerance_firo is not None and not (0 <= body.payment_tolerance_firo <= 1):
         raise HTTPException(422, "payment_tolerance_firo must be between 0 and 1 FIRO")
     user.required_confirmations_policy = body.required_confirmations_policy
@@ -159,7 +160,7 @@ async def update_payment_policy(
     await db.commit()
     return {
         "message": "Payment policy updated",
-        "required_confirmations_policy": user.required_confirmations_policy,
+        "required_confirmations_policy": normalize_confirmation_policy(user.required_confirmations_policy),
         "payment_tolerance_firo": user.payment_tolerance_firo,
     }
 

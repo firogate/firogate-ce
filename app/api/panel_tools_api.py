@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.config import get_settings
+from app.core.payment_policy import normalize_confirmation_policy
 from app.core.security import verify_access_token
 from app.core.system_settings import (
     HIDE_AUTH_PAGES_KEY, REQUIRED_CONFIRMATIONS_KEY, PAYMENT_TIMEOUT_MINUTES_KEY,
@@ -121,7 +122,10 @@ async def get_settings_bundle(
 ):
     return {
         "hide_auth_pages": (await get_setting(db, HIDE_AUTH_PAGES_KEY, "0")) == "1",
-        "required_confirmations": int(await get_setting(db, REQUIRED_CONFIRMATIONS_KEY, str(settings.REQUIRED_CONFIRMATIONS))),
+        "required_confirmations": normalize_confirmation_policy(
+            await get_setting(db, REQUIRED_CONFIRMATIONS_KEY, str(settings.REQUIRED_CONFIRMATIONS)),
+            settings.REQUIRED_CONFIRMATIONS,
+        ),
         "payment_timeout_minutes": int(await get_setting(db, PAYMENT_TIMEOUT_MINUTES_KEY, str(settings.PAYMENT_TIMEOUT_MINUTES))),
         "landing_home": (await get_setting(db, LANDING_HOME_KEY, "1")) == "1",
     }
@@ -143,8 +147,8 @@ async def update_settings_bundle(
     if body.hide_auth_pages is not None:
         await set_setting(db, HIDE_AUTH_PAGES_KEY, "1" if body.hide_auth_pages else "0")
     if body.required_confirmations is not None:
-        if body.required_confirmations not in (0, 1, 3, 6):
-            raise HTTPException(422, "required_confirmations must be one of 0, 1, 3, 6")
+        if body.required_confirmations not in (0, 1, 2, 3):
+            raise HTTPException(422, "required_confirmations must be one of 0, 1, 2, 3")
         await set_setting(db, REQUIRED_CONFIRMATIONS_KEY, str(body.required_confirmations))
     if body.payment_timeout_minutes is not None:
         if not (1 <= body.payment_timeout_minutes <= 1440):

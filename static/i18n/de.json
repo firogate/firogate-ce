@@ -1452,7 +1452,6 @@
   "VOID THIS RECEIPT": "BELEG STORNIEREN",
   "Warm enso circle, airy minimal": "Warmer Ensō-Kreis, luftig minimal",
   "Warm shipping card, courier style": "Warme Versandkarte, Kurierstil",
-  "Watching mempool": "Mempool wird beobachtet",
   "White, grid-based, one red line": "Weiß, rasterbasiert, eine rote Linie",
   "WINDOW CLOSES": "FENSTER SCHLIESST",
   "Your payment has been received.": "Ihre Zahlung ist eingegangen.",
@@ -1614,5 +1613,11 @@
   "Revoked keys are under the Revoked button.": "Widerrufene Schlüssel finden Sie unter der Schaltfläche „Widerrufen“.",
   "No revoked API keys.": "Keine widerrufenen API-Schlüssel.",
   "Key": "Schlüssel",
-  "Last Used": "Zuletzt verwendet"
+  "Last Used": "Zuletzt verwendet",
+  "Instant — 0 confirmations": "Sofort — 0 Bestätigungen",
+  "Fast — 1 confirmation": "Schnell — 1 Bestätigung",
+  "Standard — 3 confirmations": "Standard — 3 Bestätigungen",
+  "2 confirmations": "2 Bestätigungen",
+  "Payment verifying...": "Zahlung wird überprüft...",
+  "Confirmation": "Bestätigung"
 }

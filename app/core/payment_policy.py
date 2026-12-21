@@ -19,13 +19,29 @@ from app.core.config import get_settings
 from app.core.system_settings import REQUIRED_CONFIRMATIONS_KEY, get_setting
 from app.models.models import Payment, PaymentStatus, User
 
-VALID_CONFIRMATION_POLICIES = (0, 1, 3, 6)
+VALID_CONFIRMATION_POLICIES = (0, 1, 2, 3)
+LEGACY_CONFIRMATION_POLICY_MAP = {6: 3}
+
+
+def normalize_confirmation_policy(value, default: int = 3):
+    if value is None:
+        return default
+    try:
+        resolved = int(value)
+    except (TypeError, ValueError):
+        return default
+    if resolved in VALID_CONFIRMATION_POLICIES:
+        return resolved
+    return LEGACY_CONFIRMATION_POLICY_MAP.get(resolved, default)
 
 
 async def resolve_required_confirmations(db: AsyncSession, merchant: User) -> int:
     if merchant.required_confirmations_policy is not None:
-        return merchant.required_confirmations_policy
-    return int(await get_setting(db, REQUIRED_CONFIRMATIONS_KEY, str(get_settings().REQUIRED_CONFIRMATIONS)))
+        return normalize_confirmation_policy(merchant.required_confirmations_policy)
+    return normalize_confirmation_policy(
+        await get_setting(db, REQUIRED_CONFIRMATIONS_KEY, str(get_settings().REQUIRED_CONFIRMATIONS)),
+        get_settings().REQUIRED_CONFIRMATIONS,
+    )
 
 
 def resolve_tolerance_firo(merchant: User | None) -> float:
