@@ -74,7 +74,7 @@ See **[AUDIT.md](AUDIT.md)** for the full payment and wallet-connection trust mo
 
 ## API
 
-Authenticated with a per-merchant API key (`X-API-Key` header), generated in the dashboard and stored as SHA-256 hashes only. Full reference in-app at `/docs`.
+Authenticated with a per-merchant API key (`X-API-Key` header), generated in the dashboard and stored as SHA-256 hashes only.
 
 ---
 

@@ -136,4 +136,3 @@ docker compose up -d --build
 * [SECURITY.md](SECURITY.md) — security policy
 * [AUDIT.md](AUDIT.md) — trust model and security boundaries
 * [SPARK_MINTS.md](SPARK_MINTS.md): Spark mint check for transparent payments
-* `/docs` (in-app) — full API reference
