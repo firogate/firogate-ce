@@ -1,4 +1,10 @@
+
 FROM python:3.11-slim
+
+# Install curl for Docker health checks
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
 
 # Security: non-root user
 RUN useradd -m -u 1000 firogate

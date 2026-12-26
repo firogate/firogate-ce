@@ -26,6 +26,13 @@ async def set_setting(db: AsyncSession, key: str, value: str) -> None:
 
 
 async def hide_auth_pages_enabled(db: AsyncSession) -> bool:
+    # FORCE_AUTH_PAGES_VISIBLE is an explicit operator override used to keep
+    # auth pages reachable (e.g. local/dev recovery). It must apply to both
+    # page routes and auth API endpoints; otherwise pages render but submits
+    # fail with 404 ("Not Found"), which breaks registration/login flows.
+    from app.core.config import get_settings
+    if get_settings().FORCE_AUTH_PAGES_VISIBLE:
+        return False
     return (await get_setting(db, HIDE_AUTH_PAGES_KEY, "0")) == "1"
 
 

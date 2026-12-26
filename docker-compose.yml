@@ -10,7 +10,6 @@ services:
     volumes:
       - firogate_data:/app/data
       - firogate_logs:/app/logs
-      # no --build needed the host filesystem rather than the frozen image contents.
       - ./app:/app/app
       - ./templates:/app/templates
       - ./static:/app/static
@@ -21,8 +20,24 @@ services:
       retries: 3
       start_period: 15s
 
+  redis:
+    image: redis:7-alpine
+    container_name: firogate-redis
+    restart: unless-stopped
+    network_mode: host
+    command: ["redis-server", "--appendonly", "yes", "--bind", "127.0.0.1"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-h", "127.0.0.1", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   firogate_data:
     driver: local
   firogate_logs:
+    driver: local
+  redis_data:
     driver: local

@@ -3044,6 +3044,12 @@ async function init() {
 
     _setMaintenanceBanner(payData.node_online !== false);
 
+    // Start live status updates immediately - even while the optional email
+    // step is shown - so a payment made before the buyer submits an email
+    // still updates the checkout theme (seen / confirming / confirmed).
+    updateProgress(payData);
+    _startSSEStream();
+
     if (payData.collect_email && !payData.email_collected) {
       showEmailStep();
     } else {
@@ -3748,9 +3754,10 @@ function showPaymentStep() {
 var _sseStream = null;
 
 function _startSSEStream() {
-  if (_sseStream) { _sseStream.close(); _sseStream = null; }
+  if (_sseStream && !_sseStream._closed) return;
+  if (pollInterval) return;
 
-  if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+  _sseStream = null;
   pollInterval = setInterval(pollPayment, 5000);
 
   if (!window.FGStream) {
