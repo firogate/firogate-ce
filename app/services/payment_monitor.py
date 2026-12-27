@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 import asyncio
+import json
 from loguru import logger
 from app.services.event_bus import EventBus, make_event
 from sqlalchemy import select
@@ -262,8 +263,19 @@ async def verify_manual_txhash(payment_id: str, txhash: str) -> dict:
         # A txid already fully processed against this exact payment (same
         # hash re-submitted on a repeated manual check) — short-circuit
         # before re-verifying/re-accumulating it a second time.
-        if p.txid == txhash and p.manual_check_result == "matched":
+        txhash = txhash.lower()
+        try:
+            meta = json.loads(p.metadata_json) if p.metadata_json else {}
+        except ValueError:
+            meta = {}
+        manual_txids = meta.get("manual_txids", [])
+        if p.txid == txhash or txhash in manual_txids:
             return {"result": "already_used", "message": "This transaction was already applied to this payment"}
+
+        # The xpub watcher already totals every output sent to this address.
+        # Crediting by hash as well would count the same coins twice.
+        if p.transparent_address and p.receiving_address == p.transparent_address:
+            return {"result": "not_found", "message": "Payments to this address are detected automatically. Please wait a moment."}
 
         res2 = await db.execute(
             select(Payment).where(
@@ -351,6 +363,8 @@ async def verify_manual_txhash(payment_id: str, txhash: str) -> dict:
         p.amount_received     = round((p.amount_received or 0) + received, 8)
         p.confirmations       = confs
         p.manual_check_result = "matched"
+        meta["manual_txids"] = manual_txids + [txhash]
+        p.metadata_json = json.dumps(meta)
         db.add(p)
 
         try:

@@ -26,13 +26,6 @@ Accept private Firo (Spark) payments on your own server. FiroGate never holds fu
   <img src="static/images/landing/dash-dark.webp" alt="FiroGate dashboard" width="800">
   <p><em>Dashboard: sales, payments and refunds in one place</em></p>
   <br>
-  <img src="static/images/landing/checkout-fintech.webp" alt="Fintech checkout" width="150">
-  <img src="static/images/landing/checkout-receipt.webp" alt="Receipt checkout" width="150">
-  <img src="static/images/landing/checkout-brutalist.webp" alt="Brutalist checkout" width="150">
-  <img src="static/images/landing/checkout-newspaper.webp" alt="Newspaper checkout" width="150">
-  <img src="static/images/landing/checkout-zen.webp" alt="Zen checkout" width="150">
-  <p><em>25 checkout styles with your colours, logo and store name</em></p>
-  <br>
   <img src="static/images/landing/analytics-dark.webp" alt="Analytics" width="800">
   <p><em>Analytics: sales volume, payment activity and success rate</em></p>
 </div>

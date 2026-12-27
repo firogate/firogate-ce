@@ -97,7 +97,7 @@ async def get_theme(
             "theme_cancel_position":   user.theme_cancel_position or "bottom",
             "theme_bg_image":          user.theme_bg_image,
             "theme_bg_overlay":        user.theme_bg_overlay or "70",
-            "checkout_layout":         getattr(user, "checkout_layout", None) or "stripe",
+            "checkout_layout":         getattr(user, "checkout_layout", None) or "fintech",
             "theme_v2_colors":         theme.get("v2_colors", {}),
         },
         "resolved": theme,
@@ -164,10 +164,9 @@ async def preview_theme(
 
 # Theme thumbnail images
 _VALID_LAYOUT_IDS = {
-    "stripe", "receipt", "glass", "brutalist", "luxury", "playful",
-    "newspaper", "cyberpunk", "swiss", "pixel", "boarding_pass", "zen",
-    "aurora", "blueprint", "botanical", "eink", "fintech", "artdeco", "comic", "vaporwave",
-    "delivery", "candy", "beauty", "princess", "boutique", "chalkboard", "gym", "vinyl",
+    "receipt", "glass", "brutalist", "luxury", "playful",
+    "cyberpunk", "swiss", "pixel", "aurora", "blueprint", "eink",
+    "fintech", "artdeco", "comic", "gym",
 }
 _THUMB_DIR = pathlib.Path(__file__).parent.parent.parent / "static" / "images" / "themes"
 _THUMB_DIR.mkdir(parents=True, exist_ok=True)

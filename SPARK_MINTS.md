@@ -23,7 +23,7 @@ The Spark mints page shows "Needs addressindex=1 and txindex=1" when the node ca
 3. Open the wallet and tap **Privatize funds**. The wallet mints all its public funds to its own Spark address, one transaction per address.
 4. FiroGate finds the mint by the exact coins it spent and checks the new Spark coin with your view key.
 
-Campfire is built from the Stack Wallet code (`scripts/app_config/configure_campfire.sh` in the Stack Wallet repository), so the steps are the same.
+Campfire is built from the Stack Wallet code ([`scripts/app_config/configure_campfire.sh`](https://github.com/cypherstack/stack_wallet/blob/staging/scripts/app_config/configure_campfire.sh) in the Stack Wallet repository), so the steps are the same.
 
 Firo Core can also mint (`mintspark`, `automintspark`, or the desktop "Make Private" prompt), and FiroGate detects those mints. Firo Core cannot export an xpub and refuses `importprivkey` in mnemonic wallets, so it is not a practical wallet for xpub invoices today.
 

@@ -5579,34 +5579,21 @@ function _getThemeBody() {
 }
 
 const _CHECKOUT_LAYOUTS = [
-  { id:'stripe',        color:'#1a1a2e', label:'Stripe',        desc:'Split left/right, clean & modern' },
   { id:'receipt',       color:'#1a1917', label:'Receipt',       desc:'Thermal paper, torn-edge print' },
   { id:'glass',         color:'#1c1228', label:'Glass',         desc:'Frosted card on gradient blobs' },
   { id:'brutalist',     color:'#f0ece4', label:'Brutalist',     desc:'Raw borders, bold hard shadows' },
   { id:'luxury',        color:'#131110', label:'Luxury',        desc:'Serif, champagne on black' },
   { id:'playful',       color:'#fff8f0', label:'Playful',       desc:'Rounded, bouncy candy style' },
-  { id:'newspaper',     color:'#f5f0e8', label:'Newspaper',     desc:'Broadsheet front-page editorial' },
   { id:'cyberpunk',     color:'#060312', label:'Cyberpunk',     desc:'Neon grid, glitch, clipped panels' },
   { id:'swiss',         color:'#ffffff', label:'Swiss',         desc:'White, grid-based, one red line' },
   { id:'pixel',         color:'#1b1f3a', label:'Pixel',         desc:'8-bit game screen, retro quest' },
-  { id:'boarding_pass', color:'#182236', label:'Boarding Pass', desc:'Flight-ticket stub, travel style' },
-  { id:'zen',           color:'#faf7f1', label:'Zen',           desc:'Warm enso circle, airy minimal' },
   { id:'aurora',        color:'#0b0e1a', label:'Aurora',        desc:'Living gradient sky, glassmorphic' },
   { id:'blueprint',     color:'#123a6b', label:'Blueprint',     desc:'Engineering sheet, grid lines' },
-  { id:'botanical',     color:'#f4f1e4', label:'Botanical',     desc:'Pressed garden, vine ornaments' },
   { id:'eink',          color:'#e9e7e2', label:'E-Ink',         desc:'Reader page, e-paper display' },
   { id:'fintech',       color:'#f2f4fa', label:'Fintech',       desc:'Banking card app, clean & modern' },
   { id:'artdeco',       color:'#101012', label:'Art Deco',      desc:'Gilded geometry, 1920s opulence' },
   { id:'comic',         color:'#fff59e', label:'Comic',         desc:'Halftone action panel, pop art' },
-  { id:'vaporwave',     color:'#160b2e', label:'Vaporwave',     desc:'Retrowave sunset grid, neon glow' },
-  { id:'delivery',      color:'#fdfcfa', label:'Delivery',      desc:'Warm shipping card, courier style' },
-  { id:'candy',         color:'#fff4f9', label:'Candy',         desc:'Sweet jar, pastel playful stripes' },
-  { id:'beauty',        color:'#fdf1ec', label:'Beauty',        desc:'Rose gradient, elegant cosmetics' },
-  { id:'princess',      color:'#f3edff', label:'Princess',      desc:'Sparkle castle, dreamy pastels' },
-  { id:'boutique',      color:'#faf8f5', label:'Boutique',      desc:'Fashion editorial, italic serif' },
-  { id:'chalkboard',    color:'#243028', label:'Chalkboard',    desc:'Dark board, chalk handwriting' },
   { id:'gym',           color:'#17181c', label:'Gym',           desc:'Dark plate, hazard yellow accents' },
-  { id:'vinyl',         color:'#f3ead9', label:'Vinyl',         desc:'Record sleeve, warm analogue feel' },
 ];
 
 const _V2_DEFAULT_COLORS = {
@@ -5615,28 +5602,16 @@ const _V2_DEFAULT_COLORS = {
   brutalist:     { accent:'#B82334', bg:'#f4f1ea' },
   luxury:        { accent:'#b39a63', bg:'#131110' },
   playful:       { accent:'#B82334', bg:'#fff7ec' },
-  newspaper:     { accent:'#B82334', bg:'#fbf8f0' },
   cyberpunk:     { accent:'#00e5ff', bg:'#0a0616' },
   swiss:         { accent:'#B82334', bg:'#ffffff' },
   pixel:         { accent:'#ffd166', bg:'#1b1f3a' },
-  boarding_pass: { accent:'#B82334', bg:'#f7f9ff' },
-  zen:           { accent:'#b0432f', bg:'#efe9df' },
   aurora:        { accent:'#7cffd4' },
   blueprint:     { accent:'#dfeaf7', bg:'#123a6b' },
-  botanical:     { accent:'#5e7a4e', bg:'#f4f1e4' },
   eink:          { accent:'#1f1f1f', bg:'#e9e7e2' },
   fintech:       { accent:'#B82334', bg:'#f2f4fa' },
   artdeco:       { accent:'#b39a63', bg:'#101012' },
   comic:         { accent:'#B82334', bg:'#fff59e' },
-  vaporwave:     { accent:'#7afcff' },
-  delivery:      { accent:'#c98f5f', bg:'#fdfcfa' },
-  candy:         { accent:'#d2447a', bg:'#fff4f9' },
-  beauty:        { accent:'#c48b7f', bg:'#fdf1ec' },
-  princess:      { accent:'#8a5fc9', bg:'#f3edff' },
-  boutique:      { accent:'#c48ba2', bg:'#faf8f5' },
-  chalkboard:    { accent:'#ffd166', bg:'#243028' },
   gym:           { accent:'#d7ff3f', bg:'#17181c' },
-  vinyl:         { accent:'#b0432f', bg:'#f3ead9' },
 };
 
 var _themeImgCache = {};
@@ -5650,7 +5625,7 @@ function _loadThemeImages(cb) {
 
 function _initLayoutPicker(currentLayout) {
   _closeV2ColorPopover();
-  _activeLayout = currentLayout || 'stripe';
+  _activeLayout = (currentLayout && currentLayout !== 'stripe') ? currentLayout : 'fintech';
   var container = document.getElementById('layout-picker');
   if (!container) return;
   container.innerHTML = '';
