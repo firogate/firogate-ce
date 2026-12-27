@@ -425,11 +425,6 @@ const HTML = `<!DOCTYPE html>
     </div>
     <div class="wrap">
       <div class="stage">
-        <div class="frame">
-          <div class="frame-bar"><span></span><span></span><span></span><code>your-server.com/dashboard</code></div>
-          <img class="only-dark" src="/dash-dark.webp?v=104accd223" width="1800" height="1125" alt="FiroGate dashboard with sales and recent payments" fetchpriority="high">
-          <img class="only-light" src="/dash-light.webp?v=f713f89f0d" width="1800" height="1125" alt="FiroGate dashboard with sales and recent payments" loading="lazy">
-        </div>
         <div class="phone">
           <img src="/checkout-fintech.webp?v=f7d28f22c8" width="600" height="1298" alt="FiroGate checkout on a phone with QR code">
         </div>
