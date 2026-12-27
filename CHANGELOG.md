@@ -1,8 +1,27 @@
 # Changelog
 
-Current: **API v1.2** · **App 0.1.6**
+Current: **API v1.2** · **App 0.1.7**
 
 ---
+
+## [0.1.7] 2026-12 App 0.1.7
+
+### App
+#### Changed
+- Refined checkout UI across themes with a clearer payment summary (Amount, Paid, Due, Expires in, Order value, Total Amount), clearer address label, and cleaner timer/status layout without changing payment processing logic.
+- Removed duplicate/confusing partial-payment status text; amount details are shown in the summary while copy/QR/SSE/polling/status flows remain unchanged.
+- Removed 12 old checkout themes and removed Stripe from selectable checkout themes; Fintech is the default (legacy `stripe` maps to Fintech for compatibility).
+- Updated README and landing screenshots/references.
+
+#### Fixed
+- Checkout cancel action is now hidden/blocked when payment evidence exists (frontend + cancel API rejects non-pending or already-detected payments).
+
+### API / Backend
+#### Fixed
+- Spark scan cursor now waits when coin metadata cannot be resolved, preventing the scanner from advancing past unresolved coins.
+- Manual tx verification now tracks applied txids and blocks manual hash credit for transparent auto-detected addresses to prevent double-crediting.
+- Removed unsafe Spark amount fallback from RPC `verify_tx` amount matching.
+
 
 ## [0.1.6] 2026-12 App 0.1.6
 
