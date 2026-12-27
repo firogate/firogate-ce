@@ -126,11 +126,6 @@ class FiroRPC:
                 if recv > 0 and round(recv - amount, 8) <= tolerance:
                     return True, confs, recv
 
-        # Spark fallback
-        raw = float(tx.get("amount", 0))
-        if raw > 0 and round(raw - amount, 8) <= tolerance:
-            return True, confs, raw
-
         return False, confs, 0.0
 
     # ─ Wallet info ─

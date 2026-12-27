@@ -503,15 +503,13 @@ const HTML = `<!DOCTYPE html>
     <div class="wrap">
       <div class="head c rv">
         <span class="kicker">Checkout</span>
-        <h2>25 checkout styles. Pick yours.</h2>
+        <h2>16 checkout styles. Pick yours.</h2>
         <p>Your colours, your logo, your store name.</p>
       </div>
       <div class="styles rv">
         <figure><div class="phone"><img src="/checkout-fintech.webp?v=f7d28f22c8" width="600" height="1298" alt="Fintech checkout" loading="lazy"></div><figcaption>Gym</figcaption></figure>
         <figure><div class="phone"><img src="/checkout-receipt.webp?v=0beb9883f1" width="600" height="1298" alt="Receipt checkout" loading="lazy"></div><figcaption>Receipt</figcaption></figure>
         <figure><div class="phone"><img src="/checkout-brutalist.webp?v=01f058c384" width="600" height="1298" alt="Brutalist checkout" loading="lazy"></div><figcaption>Brutalist</figcaption></figure>
-        <figure><div class="phone"><img src="/checkout-newspaper.webp?v=5b105298ce" width="600" height="1298" alt="Newspaper checkout" loading="lazy"></div><figcaption>Glass</figcaption></figure>
-        <figure><div class="phone"><img src="/checkout-zen.webp?v=352e878ebf" width="600" height="1298" alt="Zen checkout" loading="lazy"></div><figcaption>Pixel</figcaption></figure>
       </div>
       <div class="more rv"><a class="btn btn-line" href="https://demo.firogate.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg> Try them live</a></div>
     </div>

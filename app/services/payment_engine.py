@@ -116,12 +116,17 @@ async def _run_spark_scan(db: AsyncSession):
     group = max(state.coin_group_id, 1)
     start_hash = state.last_block_hash or ""
     last_result_hash = start_hash
+    # The scan cursor may only move past coins that were fully handled.
+    saved_cursor = (state.coin_group_id, state.last_block_hash)
+    fetch_failed = False
+    unresolved = False
 
     while group <= latest_group:
         try:
             result = await rpc.get_spark_anonymity_set(group, start_hash)
         except FiroRPCError as e:
             logger.warning(f"[spark_scanner] getsparkanonymityset({group}) failed: {e}")
+            fetch_failed = True
             break
 
         coins = result.get("coins") or []
@@ -193,8 +198,9 @@ async def _run_spark_scan(db: AsyncSession):
                 if coin_height is None and coin_time is None:
                     logger.warning(
                         f"[spark_scanner] could not resolve chain time for txid={explorer_txid[:12]}… "
-                        f"skipping this pass, will retry"
+                        f"skipping this pass, will retry (is txindex=1 set on the node?)"
                     )
+                    unresolved = True
                     continue
 
                 if payment.start_block_height is not None and coin_height is not None:
@@ -246,8 +252,12 @@ async def _run_spark_scan(db: AsyncSession):
             if new_confs >= req:
                 await _confirm_payment(db, payment, now)
 
-    state.coin_group_id = latest_group
-    state.last_block_hash = last_result_hash
+    if unresolved or fetch_failed:
+        # Rescan next pass. Already-credited coins are skipped by coin_tag.
+        state.coin_group_id, state.last_block_hash = saved_cursor
+    else:
+        state.coin_group_id = latest_group
+        state.last_block_hash = last_result_hash
     state.updated_at = now
     db.add(state)
     await db.commit()

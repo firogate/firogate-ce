@@ -113,7 +113,7 @@ The first start after adding it needs `firod -reindex` (this can take hours). Wi
 mobile=1
 ```
 
-The checkout then says "Payment found" with 0 confirmations. Nothing is credited, confirmed, sent to your webhook or redirected until the payment reaches the confirmations you set. Without it, Spark payments show up once they are in a block.
+The checkout then says "Payment verifying" with 0 confirmations. Nothing is credited, confirmed, sent to your webhook or redirected until the payment reaches the confirmations you set. Without it, Spark payments show up once they are in a block.
 
 **Spark mint check (transparent payments).** To see when you mint transparent payments to Spark in your own wallet, the node also needs:
 

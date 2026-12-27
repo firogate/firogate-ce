@@ -867,8 +867,13 @@ async def cancel_payment(payment_id: str, request: Request, db: AsyncSession = D
     if not _tok or not _vct(payment_id, _ts, _tok):
         raise HTTPException(403, "Invalid checkout token")
 
-    if p.status not in (PaymentStatus.pending, PaymentStatus.confirming):
+    if p.status != PaymentStatus.pending:
         raise HTTPException(400, f"Cannot cancel payment - status is {p.status}")
+
+    # Block cancel when payment evidence exists (detected/partial/seen on chain/mempool).
+    amount_received = float(p.amount_received or 0)
+    if amount_received > 0 or p.txid:
+        raise HTTPException(400, "Cannot cancel payment - payment already detected")
 
     now = datetime.now(timezone.utc)
     p.status = PaymentStatus.cancelled

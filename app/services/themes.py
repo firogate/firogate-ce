@@ -301,14 +301,16 @@ def validate_theme_input(data: dict) -> dict:
 
 
 _VALID_LAYOUTS = {
-    "stripe", "receipt", "glass", "brutalist", "luxury", "playful",
-    "newspaper", "cyberpunk", "swiss", "pixel", "boarding_pass", "zen",
-    "aurora", "blueprint", "botanical", "eink", "fintech", "artdeco", "comic", "vaporwave",
-    "delivery", "candy", "beauty", "princess", "boutique", "chalkboard", "gym", "vinyl",
+    "receipt", "glass", "brutalist", "luxury", "playful",
+    "cyberpunk", "swiss", "pixel", "aurora", "blueprint", "eink",
+    "fintech", "artdeco", "comic", "gym",
 }
-_V2_LAYOUTS = _VALID_LAYOUTS - {"stripe"}
+# Backward compat: existing "stripe" value maps to default clean layout.
+_V2_LAYOUTS = set(_VALID_LAYOUTS)
 
 def _safe_checkout_layout(v):
+    if v == "stripe":
+        return "fintech"
     return v if v in _VALID_LAYOUTS else None
 
 
@@ -468,8 +470,10 @@ def theme_from_user(user) -> dict:
     theme["bg_image"]          = _safe_bg_image(user.theme_bg_image) or ""
     theme["bg_overlay"]        = _safe_overlay(user.theme_bg_overlay) or "70"
     theme["theme_id"]          = effective_theme_id(user)
-    raw_layout = getattr(user, "checkout_layout", None) or "stripe"
-    theme["checkout_layout"] = raw_layout if raw_layout in _VALID_LAYOUTS else "stripe"
+    raw_layout = getattr(user, "checkout_layout", None) or "fintech"
+    if raw_layout == "stripe":
+        raw_layout = "fintech"
+    theme["checkout_layout"] = raw_layout if raw_layout in _VALID_LAYOUTS else "fintech"
     theme["v2_colors"] = _parse_v2_colors(getattr(user, "theme_v2_colors_json", None))
     return theme
 
