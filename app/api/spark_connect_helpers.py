@@ -109,6 +109,12 @@ async def _next_transparent_address(db: AsyncSession, xconn, payment: Payment) -
 
 
 async def get_next_receive_address(db: AsyncSession, merchant_id: str, payment: Payment) -> str:
+    from app.services.node_health import node_healthy
+    if not await node_healthy():
+        raise HTTPException(
+            503, "The payment network is temporarily unavailable. Please try again shortly.",
+            headers={"Retry-After": "60"},
+        )
     spark_on, trans_on, xconn, default = await _active_methods(db, merchant_id)
     if not spark_on and not trans_on:
         raise HTTPException(409, "This store isn't set up to accept payments yet.")

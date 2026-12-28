@@ -67,6 +67,12 @@ async def _email_customer(merchant: User, plan: RecurringPlan, url: str, due_by:
 
 async def bill_plan(db, plan: RecurringPlan, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
+    from app.services.node_health import node_healthy
+    if not await node_healthy():
+        # Postpone, don't fail or skip the cycle: no error is recorded and
+        # runs_count/last_run_at aren't touched, so this run is retried
+        # (not counted against max_runs) once the node is healthy again.
+        return {"ok": False, "postponed": True}
     merchant = (await db.execute(select(User).where(User.id == plan.merchant_id))).scalar_one_or_none()
     if not merchant or not merchant.is_active:
         plan.last_error = "Account is not active."
@@ -154,7 +160,12 @@ async def run_recurring_billing() -> None:
                     await db.rollback()
                     logger.warning(f"[recurring] plan {plan.id[:8]} failed: {e}")
                     result = {"ok": False}
-                plan.next_run_at = nxt if result.get("ok") else now + timedelta(hours=1)
+                if result.get("ok"):
+                    plan.next_run_at = nxt
+                elif result.get("postponed"):
+                    plan.next_run_at = now + timedelta(minutes=5)
+                else:
+                    plan.next_run_at = now + timedelta(hours=1)
                 await db.commit()
     except Exception as e:
         logger.warning(f"[recurring] run failed: {e}")

@@ -251,6 +251,26 @@ async def lifespan(app: FastAPI):
     from app.services.mint_watcher import check_spark_mints
     scheduler.add_job(check_spark_mints, "interval", seconds=30, id="spark_mint_watcher", max_instances=1, coalesce=True)
 
+    from app.services.node_health import run_health_check
+    scheduler.add_job(
+        run_health_check, "interval", seconds=settings.NODE_HEALTH_CHECK_INTERVAL_SECONDS,
+        id="node_health_monitor", max_instances=1, coalesce=True,
+    )
+    # Run once immediately if we've never checked before, so a fresh deploy
+    # doesn't wait a full interval (and show a default-healthy / no-data
+    # diagnostics panel) before the first real result lands.
+    try:
+        from sqlalchemy import select as _select
+        from app.models.node_health import NodeHealthState as _NHS
+        from app.core.database import AsyncSessionLocal as _ASL
+        async with _ASL() as _db:
+            _existing = (await _db.execute(_select(_NHS).where(_NHS.id == 1))).scalar_one_or_none()
+        if _existing is None or _existing.last_checked_at is None:
+            import asyncio as _nh_asyncio
+            _nh_asyncio.create_task(run_health_check())
+    except Exception as e:
+        logger.warning(f"[node_health] startup immediate check skipped: {e}")
+
     scheduler.start()
     logger.info("Schedulers started")
 
