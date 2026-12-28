@@ -83,6 +83,12 @@ async def create_payment(
     from app.services.firo_rpc import node_is_online
     if not await node_is_online():
         raise HTTPException(503, "Payment processor is under maintenance. Please try again shortly.")
+    from app.services.node_health import node_healthy
+    if not await node_healthy():
+        raise HTTPException(
+            503, "The payment network is temporarily unavailable. Please try again shortly.",
+            headers={"Retry-After": "60"},
+        )
 
     try:
         body.amount_firo       = validate_amount(body.amount_firo)
@@ -631,6 +637,11 @@ async def public_status(payment_id: str, request: Request, db: AsyncSession = De
         result["node_online"] = await node_is_online()
     except Exception:
         result["node_online"] = True  # assume online if we can't check
+    try:
+        from app.services.node_health import node_healthy
+        result["node_healthy"] = await node_healthy()
+    except Exception:
+        result["node_healthy"] = True  # assume healthy if we can't check
     return result
 
 
@@ -679,6 +690,12 @@ async def choose_method(payment_id: str, body: MethodIn, request: Request, db: A
         raise HTTPException(403, "Invalid checkout token")
     if p.status not in (PaymentStatus.pending, PaymentStatus.confirming):
         raise HTTPException(400, "This payment can't be changed now.")
+    from app.services.node_health import node_healthy
+    if not await node_healthy():
+        raise HTTPException(
+            503, "The payment network is temporarily unavailable. Please try again shortly.",
+            headers={"Retry-After": "60"},
+        )
     chosen = next((m for m in _methods(p) if m["method"] == body.method), None)
     if not chosen:
         raise HTTPException(422, "This payment method isn't available.")

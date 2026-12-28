@@ -91,6 +91,23 @@ class Settings(BaseSettings):
     def telegram_bot_enabled(self) -> bool:
         return bool(self.TELEGRAM_BOT_TOKEN and self.TELEGRAM_BOT_USERNAME)
 
+    # ─ Node health monitor ─
+    # Thresholds for app/services/node_health.py. Two consecutive bad checks
+    # (NODE_HEALTH_CHECK_INTERVAL_SECONDS apart) flip to unhealthy; three
+    # consecutive good checks flip back to healthy.
+    NODE_HEALTH_CHECK_INTERVAL_SECONDS:    int = 60
+    NODE_STALE_BLOCK_SECONDS:              int = 1800   # 30 min, mainnet only
+    NODE_HEADERS_BEHIND_THRESHOLD:         int = 3
+    NODE_HEADERS_BEHIND_MINUTES:           int = 10
+    NODE_MIN_PEERS:                        int = 3
+    NODE_HEALTH_ALERT_INTERVAL_MINUTES:    int = 30
+    # Off by default: calling out to a third party for the chain tip is a
+    # privacy trade-off some operators won't want, so this never runs unless
+    # explicitly configured, and is ignored (never marks the node unhealthy)
+    # if it's unreachable.
+    NODE_REFERENCE_URL:                    str = ""
+    NODE_REFERENCE_MAX_BEHIND:             int = 5
+
     RESEND_API_KEY:                str   = ""
     FROM_EMAIL:                    str   = ""
     FROM_NAME:                     str   = "FiroGate"

@@ -299,6 +299,12 @@ async def checkout_from_link(
     from app.services.firo_rpc import node_is_online
     if not await node_is_online():
         raise HTTPException(503, "Payment processor is under maintenance. Please try again shortly.")
+    from app.services.node_health import node_healthy
+    if not await node_healthy():
+        raise HTTPException(
+            503, "The payment network is temporarily unavailable. Please try again shortly.",
+            headers={"Retry-After": "60"},
+        )
 
     from app.core.config import get_settings
     settings = get_settings()

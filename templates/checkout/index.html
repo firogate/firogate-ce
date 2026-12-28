@@ -217,6 +217,29 @@ body.rtl, [dir="rtl"] { direction: rtl; text-align: right; }
   text-align:center; padding:60px 20px; gap:10px; min-height:50vh;
 }
 
+/* Node health: hide address/QR across every theme (default + v2) while the
+   node's tip may be stuck, so nobody sends to an address that isn't being
+   watched. Polling restores this automatically - no reload needed. */
+.node-syncing-msg {
+  display:none; max-width:560px; margin:24px auto 0; padding:16px 18px;
+  border-radius:12px; background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.28);
+  align-items:flex-start; gap:12px; text-align:left;
+}
+[dir="rtl"] .node-syncing-msg { text-align:right; }
+.node-syncing-msg svg { color:#f59e0b; flex-shrink:0; margin-top:1px; }
+.node-syncing-msg .ns-title { font-weight:700; font-size:.88rem; color:#f59e0b; margin-bottom:3px; }
+.node-syncing-msg .ns-desc { font-size:.8rem; line-height:1.5; color:var(--t2); }
+body.node-syncing .node-syncing-msg { display:flex; }
+body.node-syncing .address-section,
+body.node-syncing .ck-address-section,
+body.node-syncing #fg-method,
+body.node-syncing .qrbox,
+body.node-syncing .qrwrap,
+body.node-syncing .qrrow,
+body.node-syncing .addr,
+body.node-syncing .addrg,
+body.node-syncing .addrb { display:none !important; }
+
 .lang-wrap { position:absolute; top:22px; right:22px; z-index:50; }
 [dir="rtl"] .lang-wrap { right:auto; left:22px; }
 
@@ -1343,6 +1366,14 @@ body.fg-curr-off #checkout-currency-mount,body.fg-price-none #checkout-currency-
   }
 </script>
 
+<div id="node-syncing-msg" class="node-syncing-msg">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+  <div>
+    <div class="ns-title">The network is syncing</div>
+    <div class="ns-desc">Please do not send now. If you already sent, your funds are not lost.</div>
+  </div>
+</div>
+
 <div class="st-wrap" style="display:none">
   <div class="lang-wrap" id="lang-wrap">
     <button class="lang-btn" onclick="toggleLangMenu()" data-testid="lang-btn">
@@ -2155,7 +2186,7 @@ function fmtFiro(val) {
 }
 
 const T = {
-  en: { dir:'ltr', found:'Payment found', verifyingPayment:'Payment verifying...', confirmation:'Confirmation', payTo:'Payment to', order:'Order', subtotal:'Subtotal', network:'Network', total:'Total due', addressLabel:'Address:', requiredAmount:'Amount', receivedAmount:'Paid', remainingAmount:'Due', expiresOn:'Expires in', currencyPrice:'Order value', totalAmount:'Total Amount',
+  en: { dir:'ltr', found:'Payment found', verifyingPayment:'Payment verifying...', confirmation:'Confirmation', payTo:'Payment to', order:'Order', subtotal:'Subtotal', network:'Network', total:'Total due', addressLabel:'Address:', requiredAmount:'Amount', receivedAmount:'Paid', remainingAmount:'Due', expiresOn:'Expires in', currencyPrice:'Order value', totalAmount:'Total Amount', nodeSyncing:'The network is syncing', nodeSyncingDesc:'Please do not send now. If you already sent, your funds are not lost.',
         secure:'Secure checkout', emailTitle:'Your email', emailSub:"We'll send your receipt here.",
         continueBtn:'Continue to Payment', sendTitle:'Send FIRO', waiting:'Waiting', confirming:'Confirming', paid:'Paid',
         exactWarn:'Send the exact amount. Different amounts may not be detected.',
@@ -2167,7 +2198,7 @@ const T = {
         invalidHash:'Please enter a valid TX hash.', verifying:'Verifying…', saving:'Saving…',
         okTitle:'Paid', okRedirect:'Redirecting you back…', okStay:'Your payment has been confirmed.',
         stillThinkSent:'Still think you sent this?', contactSupport:'Contact support' },
-  ar: { dir:'rtl', found:'تم العثور على الدفعة', verifyingPayment:'جاري التحقق من الدفعة...', confirmation:'تأكيد', payTo:'دفع إلى', order:'الطلب', subtotal:'المجموع الفرعي', network:'الشبكة', total:'الإجمالي المستحق', addressLabel:'العنوان:', requiredAmount:'المبلغ', receivedAmount:'المدفوع', remainingAmount:'المتبقي', expiresOn:'ينتهي خلال', currencyPrice:'قيمة الطلب', totalAmount:'المبلغ الإجمالي',
+  ar: { dir:'rtl', found:'تم العثور على الدفعة', verifyingPayment:'جاري التحقق من الدفعة...', confirmation:'تأكيد', payTo:'دفع إلى', order:'الطلب', subtotal:'المجموع الفرعي', network:'الشبكة', total:'الإجمالي المستحق', addressLabel:'العنوان:', requiredAmount:'المبلغ', receivedAmount:'المدفوع', remainingAmount:'المتبقي', expiresOn:'ينتهي خلال', currencyPrice:'قيمة الطلب', totalAmount:'المبلغ الإجمالي', nodeSyncing:'الشبكة قيد المزامنة', nodeSyncingDesc:'الرجاء عدم الإرسال الآن. إذا كنت قد أرسلت بالفعل، فأموالك ليست مفقودة.',
         secure:'دفع آمن', emailTitle:'بريدك الإلكتروني', emailSub:'سنرسل الإيصال هنا.',
         continueBtn:'متابعة للدفع', sendTitle:'إرسال FIRO', waiting:'في الانتظار', confirming:'قيد التأكيد', paid:'تم الدفع',
         exactWarn:'أرسل المبلغ المحدد. المبالغ المختلفة قد لا يتم اكتشافها.',
@@ -2178,7 +2209,7 @@ const T = {
         copyMsg:'تم نسخ العنوان', invalidEmail:'يرجى إدخال بريد إلكتروني صحيح.',
         invalidHash:'يرجى إدخال رمز معاملة صحيح.', verifying:'جاري التحقق…', saving:'جاري الحفظ…',
         okTitle:'تم الدفع', okRedirect:'جاري إعادة التوجيه…', okStay:'تم تأكيد الدفع.' },
-  ru: { dir:'ltr', found:'Платёж найден', verifyingPayment:'Проверка платежа...', confirmation:'Подтверждение', payTo:'Оплата', order:'Заказ', subtotal:'Промежуточный итог', network:'Сеть', total:'К оплате', addressLabel:'Адрес:', requiredAmount:'Сумма', receivedAmount:'Оплачено', remainingAmount:'Остаток', expiresOn:'Истекает через', currencyPrice:'Стоимость заказа', totalAmount:'Итого',
+  ru: { dir:'ltr', found:'Платёж найден', verifyingPayment:'Проверка платежа...', confirmation:'Подтверждение', payTo:'Оплата', order:'Заказ', subtotal:'Промежуточный итог', network:'Сеть', total:'К оплате', addressLabel:'Адрес:', requiredAmount:'Сумма', receivedAmount:'Оплачено', remainingAmount:'Остаток', expiresOn:'Истекает через', currencyPrice:'Стоимость заказа', totalAmount:'Итого', nodeSyncing:'Сеть синхронизируется', nodeSyncingDesc:'Пожалуйста, не отправляйте сейчас. Если вы уже отправили, ваши средства не потеряны.',
         secure:'Безопасная оплата', emailTitle:'Ваш email', emailSub:'Мы пришлем сюда чек.',
         continueBtn:'Перейти к оплате', sendTitle:'Отправить FIRO', waiting:'Ожидание', confirming:'Подтверждение', paid:'Оплачено',
         exactWarn:'Отправьте точную сумму.',
@@ -2188,7 +2219,7 @@ const T = {
         copyMsg:'Скопировано', invalidEmail:'Введите корректный email.',
         invalidHash:'Введите корректный TX.', verifying:'Проверка…', saving:'Сохранение…',
         okTitle:'Оплачено', okRedirect:'Перенаправление…', okStay:'Платёж подтверждён.' },
-  zh: { dir:'ltr', found:'已找到付款', verifyingPayment:'正在验证付款...', confirmation:'确认', payTo:'付款至', order:'订单', subtotal:'小计', network:'网络', total:'应付', addressLabel:'地址：', requiredAmount:'金额', receivedAmount:'已付', remainingAmount:'待付', expiresOn:'剩余时间', currencyPrice:'订单金额', totalAmount:'总计',
+  zh: { dir:'ltr', found:'已找到付款', verifyingPayment:'正在验证付款...', confirmation:'确认', payTo:'付款至', order:'订单', subtotal:'小计', network:'网络', total:'应付', addressLabel:'地址：', requiredAmount:'金额', receivedAmount:'已付', remainingAmount:'待付', expiresOn:'剩余时间', currencyPrice:'订单金额', totalAmount:'总计', nodeSyncing:'网络正在同步', nodeSyncingDesc:'请暂时不要发送。如果您已经发送，您的资金不会丢失。',
         secure:'安全支付', emailTitle:'您的邮箱', emailSub:'我们会将收据发送到这里。',
         continueBtn:'继续支付', sendTitle:'发送 FIRO', waiting:'等待', confirming:'确认中', paid:'已支付',
         exactWarn:'请发送精确金额。', timeLeft:'剩余时间', confirmations:'确认数',
@@ -2198,7 +2229,7 @@ const T = {
         copyMsg:'已复制', invalidEmail:'请输入有效邮箱。',
         invalidHash:'请输入有效的 TX。', verifying:'验证中…', saving:'保存中…',
         okTitle:'已支付', okRedirect:'正在跳转…', okStay:'支付已确认。' },
-  ja: { dir:'ltr', found:'支払いを検出', verifyingPayment:'支払いを確認中...', confirmation:'確認', payTo:'支払先', order:'注文', subtotal:'小計', network:'ネットワーク', total:'合計', addressLabel:'アドレス:', requiredAmount:'金額', receivedAmount:'支払済み', remainingAmount:'未払い', expiresOn:'残り時間', currencyPrice:'注文金額', totalAmount:'合計金額',
+  ja: { dir:'ltr', found:'支払いを検出', verifyingPayment:'支払いを確認中...', confirmation:'確認', payTo:'支払先', order:'注文', subtotal:'小計', network:'ネットワーク', total:'合計', addressLabel:'アドレス:', requiredAmount:'金額', receivedAmount:'支払済み', remainingAmount:'未払い', expiresOn:'残り時間', currencyPrice:'注文金額', totalAmount:'合計金額', nodeSyncing:'ネットワークは同期中です', nodeSyncingDesc:'今は送金しないでください。すでに送金済みの場合、資金が失われることはありません。',
         secure:'安全なチェックアウト', emailTitle:'メールアドレス', emailSub:'ここに領収書を送信します。',
         continueBtn:'支払いへ進む', sendTitle:'FIRO を送信', waiting:'待機中', confirming:'確認中', paid:'支払い済み',
         exactWarn:'正確な金額を送信してください。', timeLeft:'残り時間', confirmations:'確認',
@@ -2208,7 +2239,7 @@ const T = {
         copyMsg:'コピーしました', invalidEmail:'有効なメールを入力してください。',
         invalidHash:'有効な TX を入力してください。', verifying:'検証中…', saving:'保存中…',
         okTitle:'支払い済み', okRedirect:'リダイレクト中…', okStay:'支払いが確認されました。' },
-  fr: { dir:'ltr', found:'Paiement trouvé', verifyingPayment:'Vérification du paiement...', confirmation:'Confirmation', payTo:'Paiement à', order:'Commande', subtotal:'Sous-total', network:'Réseau', total:'Total dû', addressLabel:'Adresse :', requiredAmount:'Montant', receivedAmount:'Payé', remainingAmount:'Dû', expiresOn:'Expire dans', currencyPrice:'Valeur de commande', totalAmount:'Montant total',
+  fr: { dir:'ltr', found:'Paiement trouvé', verifyingPayment:'Vérification du paiement...', confirmation:'Confirmation', payTo:'Paiement à', order:'Commande', subtotal:'Sous-total', network:'Réseau', total:'Total dû', addressLabel:'Adresse :', requiredAmount:'Montant', receivedAmount:'Payé', remainingAmount:'Dû', expiresOn:'Expire dans', currencyPrice:'Valeur de commande', totalAmount:'Montant total', nodeSyncing:'Le réseau est en synchronisation', nodeSyncingDesc:'Veuillez ne pas envoyer maintenant. Si vous avez déjà envoyé, vos fonds ne sont pas perdus.',
         secure:'Paiement sécurisé', emailTitle:'Votre email', emailSub:'Nous enverrons le reçu ici.',
         continueBtn:'Continuer', sendTitle:'Envoyer FIRO', waiting:'En attente', confirming:'Confirmation', paid:'Payé',
         exactWarn:'Envoyez le montant exact.', timeLeft:'Temps restant', confirmations:'Confirmations',
@@ -2218,7 +2249,7 @@ const T = {
         copyMsg:'Copié', invalidEmail:'Email invalide.', invalidHash:'Hash invalide.',
         verifying:'Vérification…', saving:'Enregistrement…',
         okTitle:'Payé', okRedirect:'Redirection…', okStay:'Paiement confirmé.' },
-  de: { dir:'ltr', found:'Zahlung gefunden', verifyingPayment:'Zahlung wird überprüft...', confirmation:'Bestätigung', payTo:'Zahlung an', order:'Bestellung', subtotal:'Zwischensumme', network:'Netzwerk', total:'Zu zahlen', addressLabel:'Adresse:', requiredAmount:'Betrag', receivedAmount:'Bezahlt', remainingAmount:'Offen', expiresOn:'Läuft ab in', currencyPrice:'Bestellwert', totalAmount:'Gesamtbetrag',
+  de: { dir:'ltr', found:'Zahlung gefunden', verifyingPayment:'Zahlung wird überprüft...', confirmation:'Bestätigung', payTo:'Zahlung an', order:'Bestellung', subtotal:'Zwischensumme', network:'Netzwerk', total:'Zu zahlen', addressLabel:'Adresse:', requiredAmount:'Betrag', receivedAmount:'Bezahlt', remainingAmount:'Offen', expiresOn:'Läuft ab in', currencyPrice:'Bestellwert', totalAmount:'Gesamtbetrag', nodeSyncing:'Das Netzwerk synchronisiert', nodeSyncingDesc:'Bitte jetzt nichts senden. Falls Sie bereits gesendet haben, sind Ihre Mittel nicht verloren.',
         secure:'Sicherer Checkout', emailTitle:'Ihre E-Mail', emailSub:'Wir senden die Quittung hierher.',
         continueBtn:'Weiter zur Zahlung', sendTitle:'FIRO senden', waiting:'Warten', confirming:'Bestätigung', paid:'Bezahlt',
         exactWarn:'Senden Sie den genauen Betrag.', timeLeft:'Restzeit', confirmations:'Bestätigungen',
@@ -2228,7 +2259,7 @@ const T = {
         copyMsg:'Kopiert', invalidEmail:'Ungültige E-Mail.', invalidHash:'Ungültiger Hash.',
         verifying:'Prüfung…', saving:'Speichern…',
         okTitle:'Bezahlt', okRedirect:'Weiterleiten…', okStay:'Zahlung bestätigt.' },
-  pt: { dir:'ltr', found:'Pagamento encontrado', verifyingPayment:'Verificando pagamento...', confirmation:'Confirmação', payTo:'Pagamento para', order:'Pedido', subtotal:'Subtotal', network:'Rede', total:'Total', addressLabel:'Endereço:', requiredAmount:'Valor', receivedAmount:'Pago', remainingAmount:'Restante', expiresOn:'Expira em', currencyPrice:'Valor do pedido', totalAmount:'Valor total',
+  pt: { dir:'ltr', found:'Pagamento encontrado', verifyingPayment:'Verificando pagamento...', confirmation:'Confirmação', payTo:'Pagamento para', order:'Pedido', subtotal:'Subtotal', network:'Rede', total:'Total', addressLabel:'Endereço:', requiredAmount:'Valor', receivedAmount:'Pago', remainingAmount:'Restante', expiresOn:'Expira em', currencyPrice:'Valor do pedido', totalAmount:'Valor total', nodeSyncing:'A rede está sincronizando', nodeSyncingDesc:'Por favor, não envie agora. Se você já enviou, seus fundos não estão perdidos.',
         secure:'Checkout seguro', emailTitle:'Seu email', emailSub:'Enviaremos o recibo aqui.',
         continueBtn:'Continuar', sendTitle:'Enviar FIRO', waiting:'Aguardando', confirming:'Confirmando', paid:'Pago',
         exactWarn:'Envie o valor exato.', timeLeft:'Tempo restante', confirmations:'Confirmações',
@@ -2238,7 +2269,7 @@ const T = {
         copyMsg:'Copiado', invalidEmail:'Email inválido.', invalidHash:'Hash inválido.',
         verifying:'Verificando…', saving:'Salvando…',
         okTitle:'Pago', okRedirect:'Redirecionando…', okStay:'Pagamento confirmado.' },
-  tr: { dir:'ltr', found:'Ödeme bulundu', verifyingPayment:'Ödeme doğrulanıyor...', confirmation:'Onay', payTo:'Ödeme', order:'Sipariş', subtotal:'Ara toplam', network:'Ağ', total:'Toplam', addressLabel:'Adres:', requiredAmount:'Tutar', receivedAmount:'Ödenen', remainingAmount:'Kalan', expiresOn:'Kalan süre', currencyPrice:'Sipariş değeri', totalAmount:'Toplam tutar',
+  tr: { dir:'ltr', found:'Ödeme bulundu', verifyingPayment:'Ödeme doğrulanıyor...', confirmation:'Onay', payTo:'Ödeme', order:'Sipariş', subtotal:'Ara toplam', network:'Ağ', total:'Toplam', addressLabel:'Adres:', requiredAmount:'Tutar', receivedAmount:'Ödenen', remainingAmount:'Kalan', expiresOn:'Kalan süre', currencyPrice:'Sipariş değeri', totalAmount:'Toplam tutar', nodeSyncing:'Ağ senkronize ediliyor', nodeSyncingDesc:'Lütfen şimdi göndermeyin. Zaten gönderdiyseniz paranız kaybolmadı.',
         secure:'Güvenli ödeme', emailTitle:'E-postanız', emailSub:'Makbuzu buraya göndereceğiz.',
         continueBtn:'Ödemeye devam', sendTitle:'FIRO gönder', waiting:'Bekleniyor', confirming:'Onaylanıyor', paid:'Ödendi',
         exactWarn:'Tam tutarı gönderin.', timeLeft:'Kalan', confirmations:'Onay',
@@ -2267,6 +2298,7 @@ function applyLang(lang) {
   document.documentElement.lang = lang;
   document.body.dir              = t.dir;
   document.body.classList.toggle('rtl', t.dir === 'rtl');
+  if (typeof payData !== 'undefined' && payData) _setNodeSyncing(payData);
 
   const set = (id, txt) => { const el=document.getElementById(id); if(el) el.textContent = txt; };
   set('txt-order-label', t.order);
@@ -2491,6 +2523,7 @@ async function init() {
     if (payData.status === 'cancelled') { autoRedirectCancel(payData); return; }
 
     _setMaintenanceBanner(payData.node_online !== false);
+    _setNodeSyncing(payData);
 
     // Start live status updates immediately - even while the optional email
     // step is shown - so a payment made before the buyer submits an email
@@ -3217,6 +3250,7 @@ function _startSSEStream() {
     if (!restData || !restData.status) return;
     restData = _fgUnconf(restData);
     _setMaintenanceBanner(restData.node_online !== false);
+    _setNodeSyncing(restData);
     if (restData.status === 'confirmed') { showConfirmed(restData); return; }
     if (restData.status === 'expired')   { showExpired(restData);   return; }
     if (restData.status === 'cancelled') { autoRedirectCancel(restData); return; }
@@ -3423,6 +3457,25 @@ function _setMaintenanceBanner(online) {
   b.style.display = online ? 'none' : 'flex';
 }
 
+// node_online: the node could be reached at all (existing maintenance banner).
+// node_healthy: the node answers but its tip may be stuck (invalid block,
+// stale tip, etc) - address/QR are hidden so nobody sends to an address
+// that won't be watched. Defaults to healthy/true when the field is absent
+// (older cached responses, or a backend that hasn't deployed this yet).
+function _setNodeSyncing(d) {
+  var unhealthy = d && d.node_healthy === false;
+  document.body.classList.toggle('node-syncing', unhealthy);
+  var t = (typeof T !== 'undefined' && T[currentLang]) || {};
+  var msgEl = document.getElementById('node-syncing-msg');
+  if (msgEl) {
+    var title = msgEl.querySelector('.ns-title');
+    var desc = msgEl.querySelector('.ns-desc');
+    if (title) title.textContent = t.nodeSyncing || 'The network is syncing';
+    if (desc) desc.textContent = t.nodeSyncingDesc ||
+      'Please do not send now. If you already sent, your funds are not lost.';
+  }
+}
+
 function _fgUnconf(d) {
   if (!d || d.status !== 'pending' || !d.unconfirmed || !(d.unconfirmed.amount_firo > 0)) return d;
   var got = d.unconfirmed.amount_firo;
@@ -3440,6 +3493,7 @@ async function pollPayment() {
     const d = _fgUnconf(await r.json());
     payData = d;
     _setMaintenanceBanner(d.node_online !== false);
+    _setNodeSyncing(d);
     updateProgress(d);
     updateCancelButton(d.status);
     if (d.status === 'confirmed') { clearInterval(pollInterval); showConfirmed(d); }

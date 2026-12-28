@@ -421,7 +421,7 @@ def _fmt_age(seconds: int) -> str:
     return f"{seconds // 3600} h"
 
 
-def _build_checks(node, db, act, sysinfo, jobs, price, tor_ok) -> list[dict]:
+def _build_checks(node, db, act, sysinfo, jobs, price, tor_ok, health=None) -> list[dict]:
     checks: list[dict] = []
 
     def add(key, name, level, detail=None, group="core"):
@@ -442,6 +442,14 @@ def _build_checks(node, db, act, sysinfo, jobs, price, tor_ok) -> list[dict]:
             add("sync", "Blockchain sync", "warn", f"No new block for {_fmt_age(age)}")
         else:
             add("sync", "Blockchain sync", "ok", f"Block {node.get('height'):,}" if node.get("height") else "Synced")
+        if health is not None:
+            if health.get("healthy"):
+                add("node_health", "Node health monitor", "ok", "No issues detected", group="core")
+            else:
+                reasons = health.get("reasons") or []
+                add("node_health", "Node health monitor", "bad",
+                    "; ".join(reasons) if reasons else "Unhealthy - payment creation paused",
+                    group="core")
         chain = node.get("chain")
         if chain:
             is_test = chain != "main"
@@ -510,12 +518,14 @@ def _build_checks(node, db, act, sysinfo, jobs, price, tor_ok) -> list[dict]:
 @router.get("/diagnostics")
 async def get_diagnostics(operator: User = Depends(require_operator)):
     t0 = time.perf_counter()
-    node, db, act, price, tor_ok = await asyncio.gather(
+    from app.services.node_health import get_health_snapshot
+    node, db, act, price, tor_ok, health = await asyncio.gather(
         _node_snapshot(), _db_snapshot(), _activity_snapshot(), _price_snapshot(), _tor_ok(),
+        get_health_snapshot(),
     )
     sysinfo = _system_snapshot()
     jobs = _jobs_snapshot()
-    checks = _build_checks(node, db, act, sysinfo, jobs, price, tor_ok)
+    checks = _build_checks(node, db, act, sysinfo, jobs, price, tor_ok, health)
     weights = {"ok": 1.0, "warn": 0.5, "bad": 0.0}
     scored = [weights[c["level"]] for c in checks if c["level"] in weights]
     score = round(sum(scored) / len(scored) * 100) if scored else 0
