@@ -2430,16 +2430,34 @@ async function init() {
           if (_pFont && _SAFE_FONTS_CSS[_pFont])  _v2ForLayout.font   = _pFont;
           _applyV2Colors(_previewLayout, _v2ForLayout);
         } catch(e) {}
-        fetch('/api/price').then(function(r){ return r.ok ? r.json() : null; }).then(function(pd){
-          document.body.classList.toggle('fg-price-none', !(pd && pd.price));
-          if (!pd || !pd.price) return;
-          window._dashPrice = pd.price;
-          var activeV2 = document.querySelector('#v2-themes .theme.on');
-          if (activeV2) {
-            var fiatStr = _fiatFromFiro(4.275, pd.price);
-            activeV2.querySelectorAll('.v2-fiat').forEach(function(el){ el.classList.remove('skel-shimmer'); el.textContent = fiatStr; });
+        if (_previewLive) {
+          // Live test mode: a real operator explicitly asked to see live
+          // pricing behavior, so fetch once (no recurring refresh - that's
+          // blocked below in startPriceRefresh/fetchFreshPrice for every
+          // preview, live or not, since there's no real invoice to keep
+          // priced).
+          fetch('/api/price').then(function(r){ return r.ok ? r.json() : null; }).then(function(pd){
+            document.body.classList.toggle('fg-price-none', !(pd && pd.price));
+            if (!pd || !pd.price) return;
+            window._dashPrice = pd.price;
+            var activeV2 = document.querySelector('#v2-themes .theme.on');
+            if (activeV2) {
+              var fiatStr = _fiatFromFiro(4.275, pd.price);
+              activeV2.querySelectorAll('.v2-fiat').forEach(function(el){ el.classList.remove('skel-shimmer'); el.textContent = fiatStr; });
+            }
+          }).catch(function(){});
+        } else {
+          // Demo preview: a static made-up price, no network call at all -
+          // this page has no real invoice, so there's nothing to price.
+          var _demoPrice = 2.10;
+          document.body.classList.remove('fg-price-none');
+          window._dashPrice = _demoPrice;
+          var activeV2Demo = document.querySelector('#v2-themes .theme.on');
+          if (activeV2Demo) {
+            var fiatStrDemo = _fiatFromFiro(4.275, _demoPrice);
+            activeV2Demo.querySelectorAll('.v2-fiat').forEach(function(el){ el.classList.remove('skel-shimmer'); el.textContent = fiatStrDemo; });
           }
-        }).catch(function(){});
+        }
       }
     };
 
@@ -3348,6 +3366,9 @@ function _fiatFromFiro(firoAmount, usdPrice) {
 
 async function fetchFreshPrice(firoAmount) {
   if (document.hidden) return;
+  // Preview/theme-demo pages have no real invoice to keep priced - never
+  // poll the live price feed for them, regardless of how they got here.
+  if (!PAYMENT_ID || PAYMENT_ID === 'preview') return;
   try {
     var r = await fetch('/api/price?fresh=true');
     if (!r.ok) return;
@@ -3426,6 +3447,11 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function startPriceRefresh(firoAmount) {
+  // Preview/theme-demo pages have no real invoice to keep priced - never
+  // start a recurring poll of the live price feed for them, from any
+  // caller (fetchFreshPrice also short-circuits, but skip the interval
+  // itself here so we don't even arm a timer that does nothing).
+  if (!PAYMENT_ID || PAYMENT_ID === 'preview') return;
   window._currentFiroAmount = firoAmount;
   if (_priceRefreshInterval) clearInterval(_priceRefreshInterval);
   fetchFreshPrice(firoAmount);
