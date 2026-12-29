@@ -1539,7 +1539,12 @@ body.fg-curr-off #checkout-currency-mount,body.fg-price-none #checkout-currency-
         </details>
 
         <div class="ck-actions">
-          <div class="cancel-inline">
+          <!-- Hidden until the first status fetch confirms this payment is
+               still a plain pending invoice with no evidence on it - never
+               shown by default. Showing/hiding this button is cosmetic only;
+               the server is the real gate (POST /cancel re-checks status,
+               amount_received and txid itself, see app/api/payments.py). -->
+          <div class="cancel-inline" style="display:none">
             <button class="cancel-top-btn ck-cancel-btn" onclick="cancelPayment()" data-testid="st-cancel-top" aria-label="Cancel payment">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               <span id="txt-cancel-top">Cancel</span>
