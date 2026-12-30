@@ -5255,17 +5255,38 @@ async function _pvLoad() {
       }).join('');
     }
   }
-  _pvRefundRequests(id);
+  _pvRefundRequests(id, p.refund_overpayment);
 }
 
-async function _pvRefundRequests(id) {
+async function _pvRefundRequests(id, overpayment) {
   var sec = document.getElementById('pv-rr-sec');
   var body = document.getElementById('pv-rr-body');
   var pill = document.getElementById('pv-rr-status-pill');
   var list = await API.get('/api/refund-requests?limit=500');
   if (id !== _pvId_cur()) return;
   var r = (Array.isArray(list) ? list : []).find(function (x) { return x.payment_id === id; });
-  if (!r) { sec.style.display = 'none'; return; }
+
+  if (!r) {
+    // No customer-submitted request yet. If the backend's own
+    // calculation (see /api/payments/{id}'s refund_overpayment block,
+    // app/services/refund_engine.calculate_overpayment) says this
+    // invoice is still genuinely overpaid and unclaimed, surface that
+    // to the operator anyway - otherwise an overpaid invoice is
+    // invisible here until the customer happens to act on it.
+    if (overpayment && overpayment.has_unclaimed_overpayment) {
+      sec.style.display = '';
+      pill.innerHTML = '<span class="rf-pill rf-part">' + escHtml(_ft('Unclaimed overpayment')) + '</span>';
+      var excessStr = '<span data-no-i18n>' + escHtml(_fgAmt(overpayment.available_excess_firo)) + ' FIRO</span>';
+      body.innerHTML =
+        '<dl class="kv">' + _pvRow('Available to refund', excessStr) + '</dl>' +
+        '<div class="kv-note" style="margin-top:8px">' +
+        escHtml(_ft('No refund request has been submitted by the customer yet. If they contact you directly, you can still send this amount manually from your own wallet and record it with the refund ledger above.')) +
+        '</div>';
+    } else {
+      sec.style.display = 'none';
+    }
+    return;
+  }
   sec.style.display = '';
 
   var statusPillClass = {

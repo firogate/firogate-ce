@@ -831,7 +831,14 @@ body.node-syncing .addrb { display:none !important; }
 .t-aur .done.isx{color:#ff7b9d}
 .t-aur .done.isx .dcheck{filter:none}
 
-.cxbtn{display:block;width:100%;margin-top:9px;cursor:pointer;transition:all .2s;background:transparent;border:1px solid currentColor;color:inherit;padding:10px 12px;border-radius:8px;font:600 12px inherit;opacity:.85}
+/* Hidden until the first status fetch resolves and updateCancelButton()
+   explicitly sets visibility based on real backend evidence (status +
+   amount_received/txid) - never visible by default. This matches the
+   default layout's .cancel-inline, which already starts at
+   display:none in markup; v2 theme cancel buttons had no equivalent
+   default-hidden state, so they flashed visible for a moment on every
+   load/refresh/theme-switch before JS could hide them. */
+.cxbtn{display:block;width:100%;margin-top:9px;cursor:pointer;transition:all .2s;background:transparent;border:1px solid currentColor;color:inherit;padding:10px 12px;border-radius:8px;font:600 12px inherit;opacity:.85;visibility:hidden}
 .cxbtn:hover{opacity:1}
 .t-term .cxbtn{border:1px dashed #6b2727;color:#ff6b6b;font:700 11px 'JetBrains Mono';padding:10px;letter-spacing:2px}
 .t-term .cxbtn:hover{background:#1c0808;border-color:#ff6b6b}

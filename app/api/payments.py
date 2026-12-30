@@ -481,7 +481,26 @@ async def get_payment(
     if not p: raise HTTPException(404, "Payment not found")
     from app.api.refunds import refund_totals
     refunded = await refund_totals(db, [p.id])
-    return dict(_fmt(p, full=True), refunded_firo=refunded.get(p.id, 0.0))
+    out = dict(_fmt(p, full=True), refunded_firo=refunded.get(p.id, 0.0))
+
+    # Surface the backend-authoritative overpayment/refund-request state to
+    # the operator too, not only to the customer's own checkout polling -
+    # otherwise an overpaid invoice with no customer-submitted request yet
+    # is invisible in the dashboard even though it's genuinely refundable.
+    try:
+        from app.services.refund_engine import calculate_overpayment
+        from app.models.refunds import RefundRequest
+        calc = await calculate_overpayment(db, p)
+        existing_rf = (await db.execute(
+            select(RefundRequest).where(RefundRequest.payment_id == p.id).order_by(RefundRequest.requested_at.desc())
+        )).scalars().first()
+        out["refund_overpayment"] = {
+            "available_excess_firo": calc["available_excess_firo"],
+            "has_unclaimed_overpayment": calc["eligible"] and existing_rf is None,
+        }
+    except Exception:
+        out["refund_overpayment"] = {"available_excess_firo": 0.0, "has_unclaimed_overpayment": False}
+    return out
 
 
 def _methods(p: Payment) -> list[dict]:
