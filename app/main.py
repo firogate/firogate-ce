@@ -17,6 +17,7 @@ from app.core.rate_limit import rate_limit_relaxed
 from app.core import i18n as fg_i18n
 from app.api import auth, auth_fb, telegram_webhook, payments, users, analytics
 from app.api import refunds as refunds_api
+from app.api import refund_requests as refund_requests_api
 from app.api import recurring as recurring_api
 from app.api import xpub_connect as xpub_api
 from app.api import spark_mints as spark_mints_api
@@ -552,6 +553,8 @@ app.include_router(payments.public_router)
 app.include_router(payments.router)
 app.include_router(webhooks_api.router)
 app.include_router(refunds_api.router)
+app.include_router(refund_requests_api.public_router)
+app.include_router(refund_requests_api.router)
 app.include_router(recurring_api.router)
 app.include_router(xpub_api.router)
 app.include_router(spark_mints_api.router)

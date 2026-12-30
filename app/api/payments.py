@@ -642,6 +642,45 @@ async def public_status(payment_id: str, request: Request, db: AsyncSession = De
         result["node_healthy"] = await node_healthy()
     except Exception:
         result["node_healthy"] = True  # assume healthy if we can't check
+
+    # Backend-authoritative overpayment/refund state for the checkout page.
+    # The frontend only ever renders this block - it never computes
+    # eligibility, the excess amount, or the decision deadline itself.
+    try:
+        from app.services.refund_engine import (
+            calculate_overpayment, get_or_open_decision_window,
+            expire_decision_if_due, decision_window_state,
+        )
+        from app.models.refunds import RefundRequest
+        calc = await calculate_overpayment(db, p)
+        existing_rf = (await db.execute(
+            select(RefundRequest).where(RefundRequest.payment_id == p.id).order_by(RefundRequest.requested_at.desc())
+        )).scalars().first()
+        refund_block = {
+            "eligible": calc["eligible"] and existing_rf is None,
+            "excess_firo": calc["available_excess_firo"],
+            "request": None,
+            "decision": None,
+        }
+        if existing_rf is not None:
+            refund_block["request"] = {
+                "id": existing_rf.id,
+                "status": existing_rf.status.value if hasattr(existing_rf.status, "value") else existing_rf.status,
+                "destination_type": existing_rf.destination_type.value if hasattr(existing_rf.destination_type, "value") else existing_rf.destination_type,
+                "excess_firo": existing_rf.excess_amount_firo,
+            }
+        elif calc["eligible"]:
+            decision = await get_or_open_decision_window(db, p)
+            decision = await expire_decision_if_due(db, decision)
+            await db.commit()
+            refund_block["decision"] = decision_window_state(decision)
+            if decision.decision is not None:
+                refund_block["eligible"] = False
+        result["refund"] = refund_block
+    except Exception as e:
+        import logging as _log
+        _log.getLogger(__name__).error("refund status block failed: %s", e, exc_info=True)
+        result["refund"] = {"eligible": False, "excess_firo": 0.0, "request": None, "decision": None}
     return result
 
 

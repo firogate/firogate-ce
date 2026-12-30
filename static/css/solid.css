@@ -1193,6 +1193,9 @@ html body .ov-figure-f .rf-tag { display: none; }
 .rf-pill.rf-part { background: linear-gradient(110deg, #9A5CEB, #8A4BDE); }
 .rf-pill.rf-full { background: linear-gradient(110deg, #8A60D6, #7650C4); }
 .rf-pill.rf-none { background: var(--bg3); color: var(--t2); }
+.rr-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.rr-txid-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; }
+.rr-txid-row input { flex: 1 1 220px; min-width: 160px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--bw); background: var(--bg2); color: var(--t1); font-size: .8rem; }
 .pv-col { min-width: 0; }
 html body .pv-col > .mt-sec:first-child { border-top: 0 !important; }
 html body .pv-col > .mt-sec + .mt-sec { border-top: 1px solid var(--bw) !important; }

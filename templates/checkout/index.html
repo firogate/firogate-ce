@@ -257,6 +257,26 @@ body.node-syncing .addrb { display:none !important; }
 
 .cancel-inline { margin-bottom: 18px; }
 [dir="rtl"] .cancel-inline { text-align: right; }
+
+.refund-offer {
+  margin-bottom:18px; padding:14px 16px; border-radius:12px;
+  background:rgba(34,197,94,.08); border:1px solid rgba(34,197,94,.28);
+  font-size:.82rem;
+}
+[dir="rtl"] .refund-offer { text-align:right; }
+.refund-offer .ro-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+.refund-offer .ro-head b { color:#22c55e; font-size:.95rem; }
+.refund-offer .ro-timer { font-size:.72rem; color:var(--t2); margin-bottom:10px; }
+.refund-offer .ro-dest-pick { display:flex; gap:16px; margin-bottom:10px; }
+.refund-offer .ro-radio { display:inline-flex; align-items:center; gap:5px; font-size:.78rem; cursor:pointer; }
+.refund-offer .ro-address-input {
+  width:100%; box-sizing:border-box; padding:9px 11px; border-radius:8px;
+  border:1px solid var(--bw); background:var(--bg2,transparent); color:var(--t1);
+  font-size:.8rem; margin-bottom:10px;
+}
+.refund-offer .ro-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.refund-offer .ro-error { margin-top:8px; color:var(--red,#ef4444); font-size:.76rem; }
+.refund-offer .ro-status { font-size:.8rem; color:var(--t2); }
 .cancel-top-btn {
   display:inline-flex; align-items:center; gap:7px;
   background:transparent; border:1px solid var(--bw);
@@ -1550,6 +1570,33 @@ body.fg-curr-off #checkout-currency-mount,body.fg-price-none #checkout-currency-
               <span id="txt-cancel-top">Cancel</span>
             </button>
           </div>
+
+          <!-- Refund offer: rendered ONLY from the backend's refund block
+               (see /api/payments/public/{id} -> result.refund). The
+               excess amount, eligibility, and decision deadline all come
+               from the server; nothing here is computed client-side.
+               Hidden by default - shown only once _renderRefundOffer()
+               receives a backend response with eligible:true. -->
+          <div id="refund-offer" class="refund-offer" style="display:none">
+            <div class="ro-head">
+              <span id="ro-excess-label" data-i18n="You were overpaid by">You were overpaid by</span>
+              <b id="ro-excess-amount">0.00000000 FIRO</b>
+            </div>
+            <div id="ro-timer" class="ro-timer"></div>
+            <div id="ro-form" class="ro-form">
+              <div class="ro-dest-pick">
+                <label class="ro-radio"><input type="radio" name="ro-dest" value="spark" checked> <span data-i18n="Spark">Spark</span></label>
+                <label class="ro-radio"><input type="radio" name="ro-dest" value="transparent"> <span data-i18n="Transparent">Transparent</span></label>
+              </div>
+              <input type="text" id="ro-address" class="ro-address-input" placeholder="Receiving address" data-i18n-placeholder="Receiving address">
+              <div class="ro-actions">
+                <button class="btn btn-y btn-sm" id="ro-submit-btn" onclick="submitRefundRequest()" data-i18n="Request a Refund">Request a Refund</button>
+                <button class="btn btn-o btn-sm" onclick="declineRefund()" data-i18n="Continue Without Refund">Continue Without Refund</button>
+              </div>
+              <div id="ro-error" class="ro-error" style="display:none"></div>
+            </div>
+            <div id="ro-status" class="ro-status" style="display:none"></div>
+          </div>
         </div>
       </div>
 
@@ -2191,7 +2238,7 @@ function fmtFiro(val) {
 }
 
 const T = {
-  en: { dir:'ltr', found:'Payment found', verifyingPayment:'Payment verifying...', confirmation:'Confirmation', payTo:'Payment to', order:'Order', subtotal:'Subtotal', network:'Network', total:'Total due', addressLabel:'Address:', requiredAmount:'Amount', receivedAmount:'Paid', remainingAmount:'Due', expiresOn:'Expires in', currencyPrice:'Order value', totalAmount:'Total Amount', nodeSyncing:'The network is syncing', nodeSyncingDesc:'Please do not send now. If you already sent, your funds are not lost.',
+  en: { dir:'ltr', found:'Payment found', verifyingPayment:'Payment verifying...', confirmation:'Confirmation', payTo:'Payment to', order:'Order', subtotal:'Subtotal', network:'Network', total:'Total due', addressLabel:'Address:', requiredAmount:'Amount', receivedAmount:'Paid', remainingAmount:'Due', expiresOn:'Expires in', currencyPrice:'Order value', totalAmount:'Total Amount', nodeSyncing:'The network is syncing', nodeSyncingDesc:'Please do not send now. If you already sent, your funds are not lost.', roTimeLeft:'Time left to decide:', roStatusRequested:'Refund request submitted. Awaiting merchant review.', roStatusApproved:'Refund approved. The merchant will send it shortly.', roStatusBroadcast:'Refund sent, awaiting confirmation.', roStatusCompleted:'Refund completed.', roStatusRejected:'Refund request was declined by the merchant.', roStatusFailed:'The submitted refund transaction could not be verified.', roStatusManualReview:'Refund sent; the merchant is manually confirming it.', roStatusExpired:'The refund decision window has closed.',
         secure:'Secure checkout', emailTitle:'Your email', emailSub:"We'll send your receipt here.",
         continueBtn:'Continue to Payment', sendTitle:'Send FIRO', waiting:'Waiting', confirming:'Confirming', paid:'Paid',
         exactWarn:'Send the exact amount. Different amounts may not be detected.',
@@ -2203,7 +2250,7 @@ const T = {
         invalidHash:'Please enter a valid TX hash.', verifying:'Verifying…', saving:'Saving…',
         okTitle:'Paid', okRedirect:'Redirecting you back…', okStay:'Your payment has been confirmed.',
         stillThinkSent:'Still think you sent this?', contactSupport:'Contact support' },
-  ar: { dir:'rtl', found:'تم العثور على الدفعة', verifyingPayment:'جاري التحقق من الدفعة...', confirmation:'تأكيد', payTo:'دفع إلى', order:'الطلب', subtotal:'المجموع الفرعي', network:'الشبكة', total:'الإجمالي المستحق', addressLabel:'العنوان:', requiredAmount:'المبلغ', receivedAmount:'المدفوع', remainingAmount:'المتبقي', expiresOn:'ينتهي خلال', currencyPrice:'قيمة الطلب', totalAmount:'المبلغ الإجمالي', nodeSyncing:'الشبكة قيد المزامنة', nodeSyncingDesc:'الرجاء عدم الإرسال الآن. إذا كنت قد أرسلت بالفعل، فأموالك ليست مفقودة.',
+  ar: { dir:'rtl', found:'تم العثور على الدفعة', verifyingPayment:'جاري التحقق من الدفعة...', confirmation:'تأكيد', payTo:'دفع إلى', order:'الطلب', subtotal:'المجموع الفرعي', network:'الشبكة', total:'الإجمالي المستحق', addressLabel:'العنوان:', requiredAmount:'المبلغ', receivedAmount:'المدفوع', remainingAmount:'المتبقي', expiresOn:'ينتهي خلال', currencyPrice:'قيمة الطلب', totalAmount:'المبلغ الإجمالي', nodeSyncing:'الشبكة قيد المزامنة', nodeSyncingDesc:'الرجاء عدم الإرسال الآن. إذا كنت قد أرسلت بالفعل، فأموالك ليست مفقودة.', roTimeLeft:'الوقت المتبقي للقرار:', roStatusRequested:'تم إرسال طلب الاسترداد. بانتظار مراجعة المتجر.', roStatusApproved:'تمت الموافقة على الاسترداد. سيقوم المتجر بإرساله قريبًا.', roStatusBroadcast:'تم إرسال الاسترداد، بانتظار التأكيد.', roStatusCompleted:'اكتمل الاسترداد.', roStatusRejected:'تم رفض طلب الاسترداد من قبل المتجر.', roStatusFailed:'تعذر التحقق من معاملة الاسترداد المُرسلة.', roStatusManualReview:'تم إرسال الاسترداد؛ يقوم المتجر بتأكيده يدويًا.', roStatusExpired:'انتهت فترة قرار الاسترداد.',
         secure:'دفع آمن', emailTitle:'بريدك الإلكتروني', emailSub:'سنرسل الإيصال هنا.',
         continueBtn:'متابعة للدفع', sendTitle:'إرسال FIRO', waiting:'في الانتظار', confirming:'قيد التأكيد', paid:'تم الدفع',
         exactWarn:'أرسل المبلغ المحدد. المبالغ المختلفة قد لا يتم اكتشافها.',
@@ -2214,7 +2261,7 @@ const T = {
         copyMsg:'تم نسخ العنوان', invalidEmail:'يرجى إدخال بريد إلكتروني صحيح.',
         invalidHash:'يرجى إدخال رمز معاملة صحيح.', verifying:'جاري التحقق…', saving:'جاري الحفظ…',
         okTitle:'تم الدفع', okRedirect:'جاري إعادة التوجيه…', okStay:'تم تأكيد الدفع.' },
-  ru: { dir:'ltr', found:'Платёж найден', verifyingPayment:'Проверка платежа...', confirmation:'Подтверждение', payTo:'Оплата', order:'Заказ', subtotal:'Промежуточный итог', network:'Сеть', total:'К оплате', addressLabel:'Адрес:', requiredAmount:'Сумма', receivedAmount:'Оплачено', remainingAmount:'Остаток', expiresOn:'Истекает через', currencyPrice:'Стоимость заказа', totalAmount:'Итого', nodeSyncing:'Сеть синхронизируется', nodeSyncingDesc:'Пожалуйста, не отправляйте сейчас. Если вы уже отправили, ваши средства не потеряны.',
+  ru: { dir:'ltr', found:'Платёж найден', verifyingPayment:'Проверка платежа...', confirmation:'Подтверждение', payTo:'Оплата', order:'Заказ', subtotal:'Промежуточный итог', network:'Сеть', total:'К оплате', addressLabel:'Адрес:', requiredAmount:'Сумма', receivedAmount:'Оплачено', remainingAmount:'Остаток', expiresOn:'Истекает через', currencyPrice:'Стоимость заказа', totalAmount:'Итого', nodeSyncing:'Сеть синхронизируется', nodeSyncingDesc:'Пожалуйста, не отправляйте сейчас. Если вы уже отправили, ваши средства не потеряны.', roTimeLeft:'Осталось времени для решения:', roStatusRequested:'Запрос на возврат отправлен. Ожидает рассмотрения продавцом.', roStatusApproved:'Возврат одобрен. Продавец отправит его в ближайшее время.', roStatusBroadcast:'Возврат отправлен, ожидает подтверждения.', roStatusCompleted:'Возврат завершён.', roStatusRejected:'Запрос на возврат отклонён продавцом.', roStatusFailed:'Не удалось подтвердить отправленную транзакцию возврата.', roStatusManualReview:'Возврат отправлен; продавец подтверждает его вручную.', roStatusExpired:'Окно для решения о возврате закрыто.',
         secure:'Безопасная оплата', emailTitle:'Ваш email', emailSub:'Мы пришлем сюда чек.',
         continueBtn:'Перейти к оплате', sendTitle:'Отправить FIRO', waiting:'Ожидание', confirming:'Подтверждение', paid:'Оплачено',
         exactWarn:'Отправьте точную сумму.',
@@ -2224,7 +2271,7 @@ const T = {
         copyMsg:'Скопировано', invalidEmail:'Введите корректный email.',
         invalidHash:'Введите корректный TX.', verifying:'Проверка…', saving:'Сохранение…',
         okTitle:'Оплачено', okRedirect:'Перенаправление…', okStay:'Платёж подтверждён.' },
-  zh: { dir:'ltr', found:'已找到付款', verifyingPayment:'正在验证付款...', confirmation:'确认', payTo:'付款至', order:'订单', subtotal:'小计', network:'网络', total:'应付', addressLabel:'地址：', requiredAmount:'金额', receivedAmount:'已付', remainingAmount:'待付', expiresOn:'剩余时间', currencyPrice:'订单金额', totalAmount:'总计', nodeSyncing:'网络正在同步', nodeSyncingDesc:'请暂时不要发送。如果您已经发送，您的资金不会丢失。',
+  zh: { dir:'ltr', found:'已找到付款', verifyingPayment:'正在验证付款...', confirmation:'确认', payTo:'付款至', order:'订单', subtotal:'小计', network:'网络', total:'应付', addressLabel:'地址：', requiredAmount:'金额', receivedAmount:'已付', remainingAmount:'待付', expiresOn:'剩余时间', currencyPrice:'订单金额', totalAmount:'总计', nodeSyncing:'网络正在同步', nodeSyncingDesc:'请暂时不要发送。如果您已经发送，您的资金不会丢失。', roTimeLeft:'剩余决定时间：', roStatusRequested:'退款请求已提交，等待商家审核。', roStatusApproved:'退款已批准，商家将很快发送。', roStatusBroadcast:'退款已发送，等待确认。', roStatusCompleted:'退款已完成。', roStatusRejected:'退款请求已被商家拒绝。', roStatusFailed:'无法验证提交的退款交易。', roStatusManualReview:'退款已发送；商家正在手动确认。', roStatusExpired:'退款决定窗口已关闭。',
         secure:'安全支付', emailTitle:'您的邮箱', emailSub:'我们会将收据发送到这里。',
         continueBtn:'继续支付', sendTitle:'发送 FIRO', waiting:'等待', confirming:'确认中', paid:'已支付',
         exactWarn:'请发送精确金额。', timeLeft:'剩余时间', confirmations:'确认数',
@@ -2234,7 +2281,7 @@ const T = {
         copyMsg:'已复制', invalidEmail:'请输入有效邮箱。',
         invalidHash:'请输入有效的 TX。', verifying:'验证中…', saving:'保存中…',
         okTitle:'已支付', okRedirect:'正在跳转…', okStay:'支付已确认。' },
-  ja: { dir:'ltr', found:'支払いを検出', verifyingPayment:'支払いを確認中...', confirmation:'確認', payTo:'支払先', order:'注文', subtotal:'小計', network:'ネットワーク', total:'合計', addressLabel:'アドレス:', requiredAmount:'金額', receivedAmount:'支払済み', remainingAmount:'未払い', expiresOn:'残り時間', currencyPrice:'注文金額', totalAmount:'合計金額', nodeSyncing:'ネットワークは同期中です', nodeSyncingDesc:'今は送金しないでください。すでに送金済みの場合、資金が失われることはありません。',
+  ja: { dir:'ltr', found:'支払いを検出', verifyingPayment:'支払いを確認中...', confirmation:'確認', payTo:'支払先', order:'注文', subtotal:'小計', network:'ネットワーク', total:'合計', addressLabel:'アドレス:', requiredAmount:'金額', receivedAmount:'支払済み', remainingAmount:'未払い', expiresOn:'残り時間', currencyPrice:'注文金額', totalAmount:'合計金額', nodeSyncing:'ネットワークは同期中です', nodeSyncingDesc:'今は送金しないでください。すでに送金済みの場合、資金が失われることはありません。', roTimeLeft:'決定までの残り時間：', roStatusRequested:'返金リクエストを送信しました。販売者の確認待ちです。', roStatusApproved:'返金が承認されました。まもなく販売者が送金します。', roStatusBroadcast:'返金を送信しました。確認を待っています。', roStatusCompleted:'返金が完了しました。', roStatusRejected:'返金リクエストは販売者により却下されました。', roStatusFailed:'送信された返金取引を確認できませんでした。', roStatusManualReview:'返金は送信されました。販売者が手動で確認しています。', roStatusExpired:'返金の決定期間が終了しました。',
         secure:'安全なチェックアウト', emailTitle:'メールアドレス', emailSub:'ここに領収書を送信します。',
         continueBtn:'支払いへ進む', sendTitle:'FIRO を送信', waiting:'待機中', confirming:'確認中', paid:'支払い済み',
         exactWarn:'正確な金額を送信してください。', timeLeft:'残り時間', confirmations:'確認',
@@ -2244,7 +2291,7 @@ const T = {
         copyMsg:'コピーしました', invalidEmail:'有効なメールを入力してください。',
         invalidHash:'有効な TX を入力してください。', verifying:'検証中…', saving:'保存中…',
         okTitle:'支払い済み', okRedirect:'リダイレクト中…', okStay:'支払いが確認されました。' },
-  fr: { dir:'ltr', found:'Paiement trouvé', verifyingPayment:'Vérification du paiement...', confirmation:'Confirmation', payTo:'Paiement à', order:'Commande', subtotal:'Sous-total', network:'Réseau', total:'Total dû', addressLabel:'Adresse :', requiredAmount:'Montant', receivedAmount:'Payé', remainingAmount:'Dû', expiresOn:'Expire dans', currencyPrice:'Valeur de commande', totalAmount:'Montant total', nodeSyncing:'Le réseau est en synchronisation', nodeSyncingDesc:'Veuillez ne pas envoyer maintenant. Si vous avez déjà envoyé, vos fonds ne sont pas perdus.',
+  fr: { dir:'ltr', found:'Paiement trouvé', verifyingPayment:'Vérification du paiement...', confirmation:'Confirmation', payTo:'Paiement à', order:'Commande', subtotal:'Sous-total', network:'Réseau', total:'Total dû', addressLabel:'Adresse :', requiredAmount:'Montant', receivedAmount:'Payé', remainingAmount:'Dû', expiresOn:'Expire dans', currencyPrice:'Valeur de commande', totalAmount:'Montant total', nodeSyncing:'Le réseau est en synchronisation', nodeSyncingDesc:'Veuillez ne pas envoyer maintenant. Si vous avez déjà envoyé, vos fonds ne sont pas perdus.', roTimeLeft:'Temps restant pour décider :', roStatusRequested:'Demande de remboursement envoyée. En attente d\'examen par le marchand.', roStatusApproved:'Remboursement approuvé. Le marchand l\'enverra sous peu.', roStatusBroadcast:'Remboursement envoyé, en attente de confirmation.', roStatusCompleted:'Remboursement terminé.', roStatusRejected:'La demande de remboursement a été refusée par le marchand.', roStatusFailed:'La transaction de remboursement soumise n\'a pas pu être vérifiée.', roStatusManualReview:'Remboursement envoyé ; le marchand le confirme manuellement.', roStatusExpired:'La fenêtre de décision de remboursement est fermée.',
         secure:'Paiement sécurisé', emailTitle:'Votre email', emailSub:'Nous enverrons le reçu ici.',
         continueBtn:'Continuer', sendTitle:'Envoyer FIRO', waiting:'En attente', confirming:'Confirmation', paid:'Payé',
         exactWarn:'Envoyez le montant exact.', timeLeft:'Temps restant', confirmations:'Confirmations',
@@ -2254,7 +2301,7 @@ const T = {
         copyMsg:'Copié', invalidEmail:'Email invalide.', invalidHash:'Hash invalide.',
         verifying:'Vérification…', saving:'Enregistrement…',
         okTitle:'Payé', okRedirect:'Redirection…', okStay:'Paiement confirmé.' },
-  de: { dir:'ltr', found:'Zahlung gefunden', verifyingPayment:'Zahlung wird überprüft...', confirmation:'Bestätigung', payTo:'Zahlung an', order:'Bestellung', subtotal:'Zwischensumme', network:'Netzwerk', total:'Zu zahlen', addressLabel:'Adresse:', requiredAmount:'Betrag', receivedAmount:'Bezahlt', remainingAmount:'Offen', expiresOn:'Läuft ab in', currencyPrice:'Bestellwert', totalAmount:'Gesamtbetrag', nodeSyncing:'Das Netzwerk synchronisiert', nodeSyncingDesc:'Bitte jetzt nichts senden. Falls Sie bereits gesendet haben, sind Ihre Mittel nicht verloren.',
+  de: { dir:'ltr', found:'Zahlung gefunden', verifyingPayment:'Zahlung wird überprüft...', confirmation:'Bestätigung', payTo:'Zahlung an', order:'Bestellung', subtotal:'Zwischensumme', network:'Netzwerk', total:'Zu zahlen', addressLabel:'Adresse:', requiredAmount:'Betrag', receivedAmount:'Bezahlt', remainingAmount:'Offen', expiresOn:'Läuft ab in', currencyPrice:'Bestellwert', totalAmount:'Gesamtbetrag', nodeSyncing:'Das Netzwerk synchronisiert', nodeSyncingDesc:'Bitte jetzt nichts senden. Falls Sie bereits gesendet haben, sind Ihre Mittel nicht verloren.', roTimeLeft:'Verbleibende Entscheidungszeit:', roStatusRequested:'Rückerstattungsanfrage gesendet. Prüfung durch den Händler ausstehend.', roStatusApproved:'Rückerstattung genehmigt. Der Händler sendet sie in Kürze.', roStatusBroadcast:'Rückerstattung gesendet, Bestätigung ausstehend.', roStatusCompleted:'Rückerstattung abgeschlossen.', roStatusRejected:'Die Rückerstattungsanfrage wurde vom Händler abgelehnt.', roStatusFailed:'Die eingereichte Rückerstattungstransaktion konnte nicht verifiziert werden.', roStatusManualReview:'Rückerstattung gesendet; der Händler bestätigt sie manuell.', roStatusExpired:'Das Zeitfenster für die Rückerstattungsentscheidung ist abgelaufen.',
         secure:'Sicherer Checkout', emailTitle:'Ihre E-Mail', emailSub:'Wir senden die Quittung hierher.',
         continueBtn:'Weiter zur Zahlung', sendTitle:'FIRO senden', waiting:'Warten', confirming:'Bestätigung', paid:'Bezahlt',
         exactWarn:'Senden Sie den genauen Betrag.', timeLeft:'Restzeit', confirmations:'Bestätigungen',
@@ -2264,7 +2311,7 @@ const T = {
         copyMsg:'Kopiert', invalidEmail:'Ungültige E-Mail.', invalidHash:'Ungültiger Hash.',
         verifying:'Prüfung…', saving:'Speichern…',
         okTitle:'Bezahlt', okRedirect:'Weiterleiten…', okStay:'Zahlung bestätigt.' },
-  pt: { dir:'ltr', found:'Pagamento encontrado', verifyingPayment:'Verificando pagamento...', confirmation:'Confirmação', payTo:'Pagamento para', order:'Pedido', subtotal:'Subtotal', network:'Rede', total:'Total', addressLabel:'Endereço:', requiredAmount:'Valor', receivedAmount:'Pago', remainingAmount:'Restante', expiresOn:'Expira em', currencyPrice:'Valor do pedido', totalAmount:'Valor total', nodeSyncing:'A rede está sincronizando', nodeSyncingDesc:'Por favor, não envie agora. Se você já enviou, seus fundos não estão perdidos.',
+  pt: { dir:'ltr', found:'Pagamento encontrado', verifyingPayment:'Verificando pagamento...', confirmation:'Confirmação', payTo:'Pagamento para', order:'Pedido', subtotal:'Subtotal', network:'Rede', total:'Total', addressLabel:'Endereço:', requiredAmount:'Valor', receivedAmount:'Pago', remainingAmount:'Restante', expiresOn:'Expira em', currencyPrice:'Valor do pedido', totalAmount:'Valor total', nodeSyncing:'A rede está sincronizando', nodeSyncingDesc:'Por favor, não envie agora. Se você já enviou, seus fundos não estão perdidos.', roTimeLeft:'Tempo restante para decidir:', roStatusRequested:'Pedido de reembolso enviado. Aguardando análise do comerciante.', roStatusApproved:'Reembolso aprovado. O comerciante o enviará em breve.', roStatusBroadcast:'Reembolso enviado, aguardando confirmação.', roStatusCompleted:'Reembolso concluído.', roStatusRejected:'O pedido de reembolso foi recusado pelo comerciante.', roStatusFailed:'Não foi possível verificar a transação de reembolso enviada.', roStatusManualReview:'Reembolso enviado; o comerciante está confirmando manualmente.', roStatusExpired:'A janela de decisão de reembolso foi encerrada.',
         secure:'Checkout seguro', emailTitle:'Seu email', emailSub:'Enviaremos o recibo aqui.',
         continueBtn:'Continuar', sendTitle:'Enviar FIRO', waiting:'Aguardando', confirming:'Confirmando', paid:'Pago',
         exactWarn:'Envie o valor exato.', timeLeft:'Tempo restante', confirmations:'Confirmações',
@@ -2274,7 +2321,7 @@ const T = {
         copyMsg:'Copiado', invalidEmail:'Email inválido.', invalidHash:'Hash inválido.',
         verifying:'Verificando…', saving:'Salvando…',
         okTitle:'Pago', okRedirect:'Redirecionando…', okStay:'Pagamento confirmado.' },
-  tr: { dir:'ltr', found:'Ödeme bulundu', verifyingPayment:'Ödeme doğrulanıyor...', confirmation:'Onay', payTo:'Ödeme', order:'Sipariş', subtotal:'Ara toplam', network:'Ağ', total:'Toplam', addressLabel:'Adres:', requiredAmount:'Tutar', receivedAmount:'Ödenen', remainingAmount:'Kalan', expiresOn:'Kalan süre', currencyPrice:'Sipariş değeri', totalAmount:'Toplam tutar', nodeSyncing:'Ağ senkronize ediliyor', nodeSyncingDesc:'Lütfen şimdi göndermeyin. Zaten gönderdiyseniz paranız kaybolmadı.',
+  tr: { dir:'ltr', found:'Ödeme bulundu', verifyingPayment:'Ödeme doğrulanıyor...', confirmation:'Onay', payTo:'Ödeme', order:'Sipariş', subtotal:'Ara toplam', network:'Ağ', total:'Toplam', addressLabel:'Adres:', requiredAmount:'Tutar', receivedAmount:'Ödenen', remainingAmount:'Kalan', expiresOn:'Kalan süre', currencyPrice:'Sipariş değeri', totalAmount:'Toplam tutar', nodeSyncing:'Ağ senkronize ediliyor', nodeSyncingDesc:'Lütfen şimdi göndermeyin. Zaten gönderdiyseniz paranız kaybolmadı.', roTimeLeft:'Karar vermek için kalan süre:', roStatusRequested:'İade talebi gönderildi. Satıcı incelemesi bekleniyor.', roStatusApproved:'İade onaylandı. Satıcı kısa süre içinde gönderecek.', roStatusBroadcast:'İade gönderildi, onay bekleniyor.', roStatusCompleted:'İade tamamlandı.', roStatusRejected:'İade talebi satıcı tarafından reddedildi.', roStatusFailed:'Gönderilen iade işlemi doğrulanamadı.', roStatusManualReview:'İade gönderildi; satıcı manuel olarak onaylıyor.', roStatusExpired:'İade karar penceresi kapandı.',
         secure:'Güvenli ödeme', emailTitle:'E-postanız', emailSub:'Makbuzu buraya göndereceğiz.',
         continueBtn:'Ödemeye devam', sendTitle:'FIRO gönder', waiting:'Bekleniyor', confirming:'Onaylanıyor', paid:'Ödendi',
         exactWarn:'Tam tutarı gönderin.', timeLeft:'Kalan', confirmations:'Onay',
@@ -3527,10 +3574,147 @@ async function pollPayment() {
     _setNodeSyncing(d);
     updateProgress(d);
     updateCancelButton(d.status);
+    _renderRefundOffer(d.refund);
     if (d.status === 'confirmed') { clearInterval(pollInterval); showConfirmed(d); }
     if (d.status === 'expired')   { clearInterval(pollInterval); showExpired(d); }
     if (d.status === 'cancelled') { clearInterval(pollInterval); autoRedirectCancel(d); }
   } catch(e) {}
+}
+
+// ───────────────────── Overpayment refund offer ─────────────────────
+// Everything here is a presentation layer over the backend's own
+// `refund` block (see app/api/payments.py's public_status). This code
+// never decides eligibility, the excess amount, or the deadline itself
+// -- it only renders whatever the server already decided and re-sends
+// on every poll. A customer editing this JS, the DOM, or the request
+// body can only ever hit the server's own re-validation in
+// create_refund_request/record_continue_without_refund (see
+// app/services/refund_engine.py), which never trusts client input for
+// any of these values.
+var _roCountdownTimer = null;
+
+function _roClearCountdown() {
+  if (_roCountdownTimer) { clearInterval(_roCountdownTimer); _roCountdownTimer = null; }
+}
+
+function _roFmtSeconds(s) {
+  s = Math.max(0, s | 0);
+  var m = Math.floor(s / 60), sec = s % 60;
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function _renderRefundOffer(refund) {
+  var box = document.getElementById('refund-offer');
+  if (!box) return;
+  _roClearCountdown();
+
+  if (!refund) { box.style.display = 'none'; return; }
+
+  // An existing request (any status) takes over the whole box - never
+  // shown alongside the request form, since a second submission must
+  // never even be attempted from the UI (the backend also independently
+  // rejects it, but there is no reason to invite the race).
+  if (refund.request) {
+    box.style.display = 'flex';
+    box.style.flexDirection = 'column';
+    document.getElementById('ro-form').style.display = 'none';
+    var st = document.getElementById('ro-status');
+    st.style.display = 'block';
+    var t = (typeof T !== 'undefined' && T[currentLang]) || {};
+    var labelMap = {
+      requested: t.roStatusRequested || 'Refund request submitted. Awaiting merchant review.',
+      pending_approval: t.roStatusRequested || 'Refund request submitted. Awaiting merchant review.',
+      approved: t.roStatusApproved || 'Refund approved. The merchant will send it shortly.',
+      ready_to_send: t.roStatusApproved || 'Refund approved. The merchant will send it shortly.',
+      broadcast: t.roStatusBroadcast || 'Refund sent, awaiting confirmation.',
+      completed: t.roStatusCompleted || 'Refund completed.',
+      rejected: t.roStatusRejected || 'Refund request was declined by the merchant.',
+      failed: t.roStatusFailed || 'The submitted refund transaction could not be verified.',
+      manual_review: t.roStatusManualReview || 'Refund sent; the merchant is manually confirming it.',
+      expired: t.roStatusExpired || 'The refund decision window has closed.',
+    };
+    st.textContent = labelMap[refund.request.status] || refund.request.status;
+    var head = box.querySelector('.ro-head');
+    if (head) head.style.display = 'none';
+    var timerEl = document.getElementById('ro-timer');
+    if (timerEl) timerEl.style.display = 'none';
+    return;
+  }
+
+  if (!refund.eligible) { box.style.display = 'none'; return; }
+
+  box.style.display = 'flex';
+  box.style.flexDirection = 'column';
+  var head = box.querySelector('.ro-head'); if (head) head.style.display = 'flex';
+  document.getElementById('ro-form').style.display = 'block';
+  document.getElementById('ro-status').style.display = 'none';
+  document.getElementById('ro-excess-amount').textContent = Number(refund.excess_firo || 0).toFixed(8) + ' FIRO';
+
+  var timerEl = document.getElementById('ro-timer');
+  if (refund.decision && refund.decision.open) {
+    timerEl.style.display = 'block';
+    var secs = refund.decision.seconds_left;
+    var t2 = (typeof T !== 'undefined' && T[currentLang]) || {};
+    var render = function() {
+      timerEl.textContent = (t2.roTimeLeft || 'Time left to decide:') + ' ' + _roFmtSeconds(secs);
+      if (secs <= 0) {
+        _roClearCountdown();
+        // Don't guess - the next poll (a few seconds away) re-fetches
+        // the backend's authoritative state and will hide/update this
+        // box once the server itself has closed the window.
+      }
+      secs--;
+    };
+    render();
+    _roCountdownTimer = setInterval(render, 1000);
+  } else {
+    timerEl.style.display = 'none';
+  }
+}
+
+async function submitRefundRequest() {
+  var btn = document.getElementById('ro-submit-btn');
+  var errEl = document.getElementById('ro-error');
+  errEl.style.display = 'none';
+  var destType = (document.querySelector('input[name="ro-dest"]:checked') || {}).value || 'spark';
+  var address = (document.getElementById('ro-address').value || '').trim();
+  if (!address) {
+    errEl.textContent = (window.t ? window.t('Enter a receiving address.') : 'Enter a receiving address.');
+    errEl.style.display = 'block';
+    return;
+  }
+  if (btn) btn.disabled = true;
+  try {
+    var r = await fetch('/api/payments/public/' + PAYMENT_ID + '/refund-request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Checkout-Token': CHECKOUT_TOKEN },
+      body: JSON.stringify({ destination_type: destType, destination_address: address })
+    });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok) {
+      errEl.textContent = d.detail || (window.t ? window.t('Could not submit the refund request.') : 'Could not submit the refund request.');
+      errEl.style.display = 'block';
+      return;
+    }
+    // Re-poll immediately rather than hand-rendering the response - the
+    // server's own next status read is the single source of truth.
+    await pollPayment();
+  } catch (e) {
+    errEl.textContent = (window.t ? window.t('Could not submit the refund request.') : 'Could not submit the refund request.');
+    errEl.style.display = 'block';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function declineRefund() {
+  try {
+    await fetch('/api/payments/public/' + PAYMENT_ID + '/refund-decline', {
+      method: 'POST',
+      headers: { 'X-Checkout-Token': CHECKOUT_TOKEN }
+    });
+  } catch (e) {}
+  await pollPayment();
 }
 
 function updateProgress(d) {
