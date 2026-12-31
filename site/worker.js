@@ -425,8 +425,10 @@ const HTML = `<!DOCTYPE html>
     </div>
     <div class="wrap">
       <div class="stage">
-        <div class="phone">
-          <img src="/checkout-fintech.webp?v=f7d28f22c8" width="600" height="1298" alt="FiroGate checkout on a phone with QR code">
+        <div class="frame">
+          <div class="frame-bar"><span></span><span></span><span></span><code>your-server.com/dashboard</code></div>
+          <img class="only-dark" src="/dash-dark.webp?v=104accd223" width="1800" height="1125" alt="FiroGate dashboard with sales and recent payments" fetchpriority="high">
+          <img class="only-light" src="/dash-light.webp?v=f713f89f0d" width="1800" height="1125" alt="FiroGate dashboard with sales and recent payments" loading="lazy">
         </div>
       </div>
     </div>
@@ -434,7 +436,7 @@ const HTML = `<!DOCTYPE html>
       <div class="facts">
         <div class="fact"><b>0%</b><span>Fees</span></div>
         <div class="fact"><b>100%</b><span>Your keys</span></div>
-        <div class="fact"><b>25</b><span>Checkout styles</span></div>
+        <div class="fact"><b>16</b><span>Checkout styles</span></div>
       </div>
     </div>
   </section>
@@ -485,9 +487,13 @@ const HTML = `<!DOCTYPE html>
             <h3>Sell without code.</h3>
             <p>Share a link. Get paid.</p>
           </div>
-          <div class="phone">
-            <img class="only-dark" src="/paylink-dark.webp?v=48cee82c5a" width="600" height="1298" alt="Pay link page on a phone" loading="lazy">
-            <img class="only-light" src="/paylink-light.webp?v=e0d46557b5" width="600" height="1298" alt="Pay link page on a phone" loading="lazy">
+          <div class="frame">
+            <div class="frame-bar"><span></span><span></span><span></span><code>pay.your-server.com</code></div>
+            <div style="padding:28px 24px;display:grid;gap:10px">
+              <div style="font-size:14px;color:var(--muted)">Pay link</div>
+              <div style="font-size:20px;font-weight:600;color:var(--ink)">Share a link. Get paid.</div>
+              <div style="font-size:14px;color:var(--muted)">No code, no storefront — just a hosted payment page.</div>
+            </div>
           </div>
         </div>
       </div>
@@ -502,9 +508,9 @@ const HTML = `<!DOCTYPE html>
         <p>Your colours, your logo, your store name.</p>
       </div>
       <div class="styles rv">
-        <figure><div class="phone"><img src="/checkout-fintech.webp?v=f7d28f22c8" width="600" height="1298" alt="Fintech checkout" loading="lazy"></div><figcaption>Gym</figcaption></figure>
-        <figure><div class="phone"><img src="/checkout-receipt.webp?v=0beb9883f1" width="600" height="1298" alt="Receipt checkout" loading="lazy"></div><figcaption>Receipt</figcaption></figure>
-        <figure><div class="phone"><img src="/checkout-brutalist.webp?v=01f058c384" width="600" height="1298" alt="Brutalist checkout" loading="lazy"></div><figcaption>Brutalist</figcaption></figure>
+        <figure><div class="frame" style="padding:28px 20px;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center"><figcaption style="font-size:16px;font-weight:600;color:var(--ink)">Fintech</figcaption></div></figure>
+        <figure><div class="frame" style="padding:28px 20px;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center"><figcaption style="font-size:16px;font-weight:600;color:var(--ink)">Receipt</figcaption></div></figure>
+        <figure><div class="frame" style="padding:28px 20px;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center"><figcaption style="font-size:16px;font-weight:600;color:var(--ink)">Brutalist</figcaption></div></figure>
       </div>
       <div class="more rv"><a class="btn btn-line" href="https://demo.firogate.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg> Try them live</a></div>
     </div>
