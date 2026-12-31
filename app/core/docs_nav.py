@@ -9,6 +9,7 @@ DOCS_NAV = [
     ("Payments", [
         ("create-payment", "Create a payment"),
         ("get-payment", "Get a payment"),
+        ("get-receipt", "Get receipt PDF"),
         ("list-payments", "List payments"),
         ("reports", "Summary and export"),
         ("checkout-status", "Checkout status"),

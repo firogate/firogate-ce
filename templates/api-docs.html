@@ -241,7 +241,7 @@ ul.list li { margin-bottom: 6px; }
   <nav class="side" id="side" aria-label="Documentation">
     {% if docs_nav is defined and docs_nav %}{% for group, items in docs_nav %}
     <h6>{{ group }}</h6>
-    {% for slug, title in items %}<a href="{{ '/docs' if slug == 'introduction' else '/docs/' ~ slug }}" data-doc="{{ slug }}"{% if slug == cur %} class="on" aria-current="page"{% endif %}>{{ title }}</a>
+    {% for slug, title in items %}<a href="{{ '/docs' if slug == 'introduction' else '/docs/' ~ slug }}" data-doc="{{ slug }}"{% if slug == cur %} class="on" aria-current="page"{% endif %}>{{ title }}{% if slug == 'refunds' %} <span style="color:#22c55e;font-size:10px;font-weight:700;margin-left:6px;letter-spacing:.02em">idea</span>{% endif %}</a>
     {% endfor %}{% endfor %}{% endif %}
     <div class="side-foot">
       <a href="/changelog">Changelog</a>
@@ -673,6 +673,17 @@ header("Location: " . $payment["checkout_url"]);</pre></div><div class="code"><d
   "webhook_sent": true,
   "refunded_firo": 0.0
 }</pre></div></div></div>
+    </article>
+
+    <article class="page" id="p-get-receipt" data-page="get-receipt" data-group="Payments" data-keys="receipt pdf download confirmed invoice"{% if cur != 'get-receipt' %} hidden{% endif %}>
+      <p class="eyebrow">Payments</p>
+      <h1>Get receipt PDF</h1>
+      <p class="lede">Download a PDF receipt for a confirmed payment.</p>
+      <div class="ep"><span class="m m-get">GET</span><code>/api/payments/{payment_id}/receipt.pdf</code></div>
+      <div class="cols"><div class="doc"><h2 id="get-receipt--access">Access</h2><p>Requires your API key with <code>read_invoice</code> permission. The payment must belong to your account and be <code>confirmed</code>.</p><h2 id="get-receipt--response">Response</h2><div class="params"><div class="param"><div class="param-h"><code class="param-n">200</code><span class="param-t">application/pdf</span></div><div class="param-d">A downloadable PDF receipt for the confirmed payment.</div></div><div class="param"><div class="param-h"><code class="param-n">400</code><span class="param-t">Bad request</span></div><div class="param-d">The payment is not confirmed yet.</div></div><div class="param"><div class="param-h"><code class="param-n">403</code><span class="param-t">Forbidden</span></div><div class="param-d">The key lacks <code>read_invoice</code> permission.</div></div><div class="param"><div class="param-h"><code class="param-n">404</code><span class="param-t">Not found</span></div><div class="param-d">No such payment on your account.</div></div></div><p>For checkout-page access (no API key), use <code>GET /api/payments/public/{payment_id}/receipt.pdf?t={checkout_token}</code> with the payment's checkout token.</p></div><div class="aside"><div class="code"><div class="code-h"><span class="code-t">Request</span></div><pre data-hl="bash">curl {{ api }}/api/payments/193d7d11-5ade-4993-9ad9-2f1c0b7e4a10/receipt.pdf \
+  -H "X-API-Key: fg_live_your_api_key" \
+  --output receipt.pdf</pre></div><div class="code"><div class="code-h"><span class="code-t">Response<b>200</b></span></div><pre data-hl="text">Content-Type: application/pdf
+Content-Disposition: attachment; filename="receipt-193d7d11.pdf"</pre></div></div></div>
     </article>
     <article class="page" id="p-list-payments" data-page="list-payments" data-group="Payments" data-keys="list payments pagination x-total-count filter search"{% if cur != 'list-payments' %} hidden{% endif %}>
       <p class="eyebrow">Payments</p>
