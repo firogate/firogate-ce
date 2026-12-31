@@ -68,6 +68,14 @@ async def fire_webhook(db: AsyncSession, payment: Payment):
         except Exception:
             pass
 
+    # receipt_url points at the merchant-authenticated PDF endpoint (same
+    # API key as every other merchant API call), never an unauthenticated
+    # public link - a webhook delivery can be intercepted or logged by
+    # infrastructure in between, so the payload itself should not carry a
+    # bearer-token-free way to fetch the receipt.
+    from app.core.config import get_settings as _gs_wh
+    receipt_url = f"{_gs_wh().effective_base_url}/api/payments/{payment.id}/receipt.pdf"
+
     base_payload = {
         "event":           "payment.confirmed",
         "payment_id":      payment.id,
@@ -78,6 +86,7 @@ async def fire_webhook(db: AsyncSession, payment: Payment):
         "confirmations":   payment.confirmations,
         "customer_email":  payment.customer_email,
         "confirmed_at":    datetime.now(timezone.utc).isoformat(),
+        "receipt_url":     receipt_url,
         "metadata":        _parse_metadata(payment),
     }
 

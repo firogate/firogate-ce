@@ -503,6 +503,46 @@ async def get_payment(
     return out
 
 
+@router.get("/{payment_id}/receipt.pdf", dependencies=[Depends(require_api_permission("read_invoice"))])
+async def get_merchant_receipt_pdf(
+    payment_id: str,
+    merchant: User = Depends(get_merchant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Same PDF as the customer-facing one (app.services.receipt_pdf) but
+    authenticated via the merchant's own API key/session instead of a
+    checkout token - for merchants who want to fetch receipts for their
+    own records/accounting via the API, independent of the customer ever
+    visiting checkout again."""
+    res = await db.execute(
+        select(Payment).where(Payment.id == payment_id, Payment.merchant_id == merchant.id)
+    )
+    p = res.scalar_one_or_none()
+    if not p:
+        raise HTTPException(404, "Payment not found")
+
+    from app.services.receipt_pdf import build_receipt_pdf, receipt_available
+    if not receipt_available(p):
+        raise HTTPException(400, "Receipt only available for confirmed payments")
+
+    from app.core.config import get_settings as _gs
+    s = _gs()
+    is_testnet = s.is_testnet
+    explorer_url = (
+        f"https://testexplorer.firo.org/tx/{p.txid}" if (p.txid and is_testnet)
+        else f"https://explorer.firo.org/tx/{p.txid}" if p.txid
+        else None
+    )
+
+    pdf_bytes = build_receipt_pdf(p, merchant, explorer_url)
+    fname = f"receipt-{p.id[:8]}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
 def _methods(p: Payment) -> list[dict]:
     from app.api.spark_connect_helpers import payment_methods
     return payment_methods(p)
@@ -873,6 +913,48 @@ async def get_receipt(payment_id: str, request: Request, db: AsyncSession = Depe
         "is_testnet":       is_testnet,
         "network":          "testnet" if is_testnet else "mainnet",
     }
+
+
+@public_router.get("/public/{payment_id}/receipt.pdf")
+async def get_receipt_pdf(payment_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """Downloadable PDF counterpart to get_receipt() above - same data,
+    same auth (checkout token), same confirmed-only gate, rendered as a
+    real document the customer can save/print rather than JSON for the
+    page to render. See app/services/receipt_pdf.py."""
+    res = await db.execute(select(Payment).where(Payment.id == payment_id))
+    p = res.scalar_one_or_none()
+    if not p:
+        raise HTTPException(404, "Payment not found")
+
+    tok = _checkout_token(request)
+    ts = p.created_at.isoformat() if p.created_at else ""
+    from app.core.security import verify_checkout_token as _vct_pdf
+    if not tok or not _vct_pdf(payment_id, ts, tok):
+        raise HTTPException(403, "Invalid checkout token")
+
+    from app.services.receipt_pdf import build_receipt_pdf, receipt_available
+    if not receipt_available(p):
+        raise HTTPException(400, "Receipt only available for confirmed payments")
+
+    mres = await db.execute(select(User).where(User.id == p.merchant_id))
+    merchant = mres.scalar_one_or_none()
+
+    from app.core.config import get_settings as _gs
+    s = _gs()
+    is_testnet = s.is_testnet
+    explorer_url = (
+        f"https://testexplorer.firo.org/tx/{p.txid}" if (p.txid and is_testnet)
+        else f"https://explorer.firo.org/tx/{p.txid}" if p.txid
+        else None
+    )
+
+    pdf_bytes = build_receipt_pdf(p, merchant, explorer_url)
+    fname = f"receipt-{p.id[:8]}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
 
 
 

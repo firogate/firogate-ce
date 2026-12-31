@@ -58,7 +58,7 @@ def validate_clean(value: str | None, field: str = "input") -> str | None:
     return sanitize_str(value)
 
 
-def validate_amount(v: float, min_val: float = 0.0001, max_val: float = 1_000_000.0) -> float:
+def validate_amount(v: float, min_val: float = 0.00001, max_val: float = 1_000_000.0) -> float:
     try:
         v = float(v)
     except (TypeError, ValueError):

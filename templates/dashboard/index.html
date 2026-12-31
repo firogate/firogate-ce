@@ -1645,7 +1645,7 @@ html[data-theme="light"] #sb-profile-popup{
     <h3 class="card-title" data-i18n="New recurring payment">New recurring payment</h3>
     <div class="rc-grid">
       <div class="fg"><label class="flabel" for="rc-title" data-i18n="Name">Name</label><input id="rc-title" class="finput" maxlength="128" placeholder="Website hosting" data-i18n-placeholder="Website hosting"></div>
-      <div class="fg"><label class="flabel" for="rc-amount" data-i18n="Amount (FIRO)">Amount (FIRO)</label><input id="rc-amount" class="finput" type="number" min="0.0001" step="any" placeholder="1.5"></div>
+      <div class="fg"><label class="flabel" for="rc-amount" data-i18n="Amount (FIRO)">Amount (FIRO)</label><input id="rc-amount" class="finput" type="number" min="0.00001" step="any" placeholder="1.5"></div>
       <div class="fg"><label class="flabel" for="rc-interval" data-i18n="Every">Every</label>
         <select id="rc-interval" class="finput fselect"><option value="week" data-i18n="Week">Week</option><option value="month" selected data-i18n="Month">Month</option><option value="year" data-i18n="Year">Year</option></select></div>
       <div class="fg"><label class="flabel" for="rc-start" data-i18n="First invoice on">First invoice on</label><input id="rc-start" class="finput" type="date"></div>
@@ -1972,7 +1972,7 @@ html[data-theme="light"] .ag-input::placeholder{color:rgba(20,12,0,.4)}
       <div id="pl-form-ab" style="margin-bottom:10px"></div>
       <div class="grid g-2 g2" style="gap:12px;margin-bottom:12px">
         <div class="fg"><label class="flabel" data-i18n="Title *">Title *</label><input type="text" id="pl-title" class="finput" placeholder="e.g. Monthly subscription" data-i18n-placeholder="e.g. Monthly subscription" maxlength="128"></div>
-        <div class="fg"><label class="flabel" data-i18n="Amount (FIRO)">Amount (FIRO)</label><input type="number" id="pl-amount" class="finput" placeholder="Blank = customer sets" data-i18n-placeholder="Blank = customer sets" step="0.01" min="0.01"></div>
+        <div class="fg"><label class="flabel" data-i18n="Amount (FIRO)">Amount (FIRO)</label><input type="number" id="pl-amount" class="finput" placeholder="Blank = customer sets" data-i18n-placeholder="Blank = customer sets" step="0.00001" min="0.00001"></div>
       </div>
       <div class="fg" style="margin-bottom:12px"><label class="flabel" data-i18n="Description (optional)">Description (optional)</label><input type="text" id="pl-desc" class="finput" placeholder="What is this payment for?" data-i18n-placeholder="What is this payment for?" maxlength="512"></div>
       <div class="fg" style="margin-bottom:12px"><label class="flabel" data-i18n="Success URL (optional)">Success URL (optional)</label><input type="url" id="pl-success" class="finput" placeholder="https://yourstore.com/thank-you"></div>
