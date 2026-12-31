@@ -407,11 +407,6 @@ const HTML = `<!DOCTYPE html>
   <a class="btn btn-main" href="https://github.com/firogate/firogate-ce" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.2c0 4.5 2.87 8.32 6.84 9.67.5.1.68-.22.68-.5 0-.24-.01-1.04-.01-1.88-2.78.61-3.37-1.2-3.37-1.2-.46-1.18-1.11-1.5-1.11-1.5-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.55 2.34 1.1 2.91.84.09-.66.35-1.1.63-1.35-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.63 1.03 2.75 0 3.94-2.35 4.8-4.58 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .28.18.61.69.5A10.02 10.02 0 0 0 22 12.2C22 6.58 17.52 2 12 2Z"/></svg> GitHub</a>
 </aside>
 
-<!-- January 2027 banner (remove after Jan 31, 2027) -->
-<div id="jan2027-banner" style="display:none;justify-content:center;padding:0 20px;position:relative;z-index:2;">
-  <img src="/assets/2094-2027.webp" alt="2094 - 2027" style="width:100%;max-width:600px;height:auto;display:block;transform:rotate(-1.5deg);filter:drop-shadow(0 4px 12px rgba(0,0,0,.6)) drop-shadow(0 1px 3px rgba(0,0,0,.75));">
-</div>
-<script>(function(){var d=new Date();if(d.getFullYear()===2027&&d.getMonth()===0){var b=document.getElementById('jan2027-banner');if(b)b.style.display='flex';}})();</script>
 
 <main id="main">
   <section class="hero">
