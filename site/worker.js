@@ -408,8 +408,8 @@ const HTML = `<!DOCTYPE html>
 </aside>
 
 <!-- January 2027 banner (remove after Jan 31, 2027) -->
-<div id="jan2027-banner" style="display:none;justify-content:center;padding:18px 20px 0;position:relative;z-index:2;">
-  <img src="/assets/2094-2027.webp" alt="2094 - 2027" style="width:100%;max-width:600px;height:auto;display:block;transform:rotate(-1.5deg);">
+<div id="jan2027-banner" style="display:none;justify-content:center;padding:0 20px;position:relative;z-index:2;">
+  <img src="/assets/2094-2027.webp" alt="2094 - 2027" style="width:100%;max-width:600px;height:auto;display:block;transform:rotate(-1.5deg);filter:drop-shadow(0 4px 12px rgba(0,0,0,.6)) drop-shadow(0 1px 3px rgba(0,0,0,.75));">
 </div>
 <script>(function(){var d=new Date();if(d.getFullYear()===2027&&d.getMonth()===0){var b=document.getElementById('jan2027-banner');if(b)b.style.display='flex';}})();</script>
 
