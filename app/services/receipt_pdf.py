@@ -1,0 +1,146 @@
+"""
+app/services/receipt_pdf.py
+
+Generates a downloadable PDF payment receipt once an invoice is
+confirmed. This sits alongside the existing plain-text confirmation
+email (app/services/mailer.send_payment_receipt_email) - that stays
+unchanged; this adds a proper document the customer or merchant can
+save, print, or hand to their own accounting/support process, matching
+what any normal checkout/bank receipt includes: day name, date, time,
+which cryptocurrency, the payment ID, the transaction ID, and the store
+name.
+
+Receipts are generated on demand (not pre-rendered and stored), since
+every field they show already lives on the Payment row and its
+merchant - there is nothing to keep in sync by caching a copy, and it
+avoids one more place secrets or stale data could linger. A receipt is
+only ever produced for a payment that has actually reached `confirmed`
+(see receipt_available() below) - a receipt implies a verified,
+completed payment, not a pending or partial one.
+"""
+import io
+from datetime import datetime, timezone
+
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.pdfgen import canvas
+
+from app.models.models import Payment, PaymentStatus, User
+
+ACCENT = colors.HexColor("#00757B")
+TEXT = colors.HexColor("#111111")
+MUTED = colors.HexColor("#666666")
+BORDER = colors.HexColor("#dddddd")
+
+
+def receipt_available(p: Payment) -> bool:
+    """A receipt only makes sense once a payment is actually confirmed -
+    never for pending/confirming/expired/cancelled/failed, where there is
+    nothing yet to certify."""
+    return p.status == PaymentStatus.confirmed and bool(p.confirmed_at)
+
+
+def _fmt_firo(v: float | None) -> str:
+    if not v:
+        return "0.00000000"
+    return f"{float(v):.8f}"
+
+
+def _crypto_label(address_type: str | None) -> str:
+    return "Spark (Firo)" if (address_type or "spark") == "spark" else "Transparent (Firo)"
+
+
+def _split_day_date_time(dt: datetime) -> tuple[str, str, str]:
+    """Day name, date, and time, all separately, as requested - rather
+    than one combined timestamp string. Always rendered in UTC (the
+    timezone Payment.confirmed_at is stored in) and labeled as such, so
+    the receipt is unambiguous regardless of where it's opened."""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    dt = dt.astimezone(timezone.utc)
+    day_name = dt.strftime("%A")
+    date_str = dt.strftime("%Y-%m-%d")
+    time_str = dt.strftime("%H:%M:%S UTC")
+    return day_name, date_str, time_str
+
+
+def build_receipt_pdf(payment: Payment, merchant: User | None, explorer_url: str | None = None) -> bytes:
+    if not receipt_available(payment):
+        raise ValueError("Receipt is only available once a payment is confirmed.")
+
+    store_name = ((merchant.app_name if merchant else None) or "").strip() or "FiroGate Store"
+    day_name, date_str, time_str = _split_day_date_time(payment.confirmed_at)
+
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    width, height = A4
+    margin = 22 * mm
+    y = height - margin
+
+    c.setFillColor(ACCENT)
+    c.setFont("Helvetica-Bold", 20)
+    c.drawString(margin, y, store_name)
+    y -= 9 * mm
+
+    c.setFillColor(MUTED)
+    c.setFont("Helvetica", 10)
+    c.drawString(margin, y, "Payment Receipt")
+    y -= 10 * mm
+
+    c.setStrokeColor(BORDER)
+    c.line(margin, y, width - margin, y)
+    y -= 10 * mm
+
+    def row(label: str, value: str, mono: bool = False):
+        nonlocal y
+        c.setFillColor(MUTED)
+        c.setFont("Helvetica", 9)
+        c.drawString(margin, y, label)
+        c.setFillColor(TEXT)
+        c.setFont("Courier" if mono else "Helvetica-Bold", 10.5)
+        c.drawString(margin + 55 * mm, y, value)
+        y -= 7.5 * mm
+
+    row("Store", store_name)
+    row("Day", day_name)
+    row("Date", date_str)
+    row("Time", time_str)
+    y -= 2 * mm
+    row("Cryptocurrency", _crypto_label(payment.address_type))
+    row("Amount Confirmed", f"{_fmt_firo(payment.amount_received)} FIRO")
+    if payment.order_id:
+        row("Order ID", str(payment.order_id)[:48])
+    if payment.order_description:
+        row("Description", str(payment.order_description)[:48])
+    y -= 2 * mm
+    row("Payment ID", payment.id, mono=True)
+    if payment.txid:
+        row("Transaction ID", payment.txid, mono=True)
+    row("Status", "Confirmed")
+
+    y -= 6 * mm
+    c.setStrokeColor(BORDER)
+    c.line(margin, y, width - margin, y)
+    y -= 8 * mm
+
+    if explorer_url and payment.txid:
+        c.setFillColor(ACCENT)
+        c.setFont("Helvetica", 8.5)
+        c.drawString(margin, y, "Verify this transaction:")
+        y -= 5 * mm
+        c.setFont("Courier", 8)
+        c.drawString(margin, y, explorer_url[:95])
+        y -= 8 * mm
+
+    c.setFillColor(MUTED)
+    c.setFont("Helvetica", 7.5)
+    c.drawString(
+        margin, margin,
+        f"Generated by FiroGate on {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}. "
+        f"This receipt certifies a confirmed, on-chain Firo payment.",
+    )
+
+    c.showPage()
+    c.save()
+    return buf.getvalue()

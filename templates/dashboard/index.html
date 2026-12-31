@@ -758,6 +758,15 @@ html[data-theme="light"] #sb-profile-popup{
         <dl class="kv" id="pv-kv-ref"></dl>
         <div id="pv-refunds" class="plist"></div>
       </section>
+      <section class="mt-sec" id="pv-rr-sec" style="display:none">
+        <!-- Customer-submitted overpayment refund requests (non-custodial:
+             the operator sends this manually from their own wallet - see
+             app/services/refund_engine.py). Separate from the legacy
+             "Record a refund" ledger above, which just logs a refund the
+             merchant already made by hand outside this flow. -->
+        <header class="sec-head"><h3 data-i18n="Refund request">Refund request</h3><span id="pv-rr-status-pill"></span></header>
+        <div id="pv-rr-body"></div>
+      </section>
       <section class="mt-sec">
         <header class="sec-head"><h3 data-i18n="Customer">Customer</h3></header>
         <dl class="kv" id="pv-kv-cust"></dl>
@@ -1636,7 +1645,7 @@ html[data-theme="light"] #sb-profile-popup{
     <h3 class="card-title" data-i18n="New recurring payment">New recurring payment</h3>
     <div class="rc-grid">
       <div class="fg"><label class="flabel" for="rc-title" data-i18n="Name">Name</label><input id="rc-title" class="finput" maxlength="128" placeholder="Website hosting" data-i18n-placeholder="Website hosting"></div>
-      <div class="fg"><label class="flabel" for="rc-amount" data-i18n="Amount (FIRO)">Amount (FIRO)</label><input id="rc-amount" class="finput" type="number" min="0.0001" step="any" placeholder="1.5"></div>
+      <div class="fg"><label class="flabel" for="rc-amount" data-i18n="Amount (FIRO)">Amount (FIRO)</label><input id="rc-amount" class="finput" type="number" min="0.00001" step="any" placeholder="1.5"></div>
       <div class="fg"><label class="flabel" for="rc-interval" data-i18n="Every">Every</label>
         <select id="rc-interval" class="finput fselect"><option value="week" data-i18n="Week">Week</option><option value="month" selected data-i18n="Month">Month</option><option value="year" data-i18n="Year">Year</option></select></div>
       <div class="fg"><label class="flabel" for="rc-start" data-i18n="First invoice on">First invoice on</label><input id="rc-start" class="finput" type="date"></div>
@@ -1963,7 +1972,7 @@ html[data-theme="light"] .ag-input::placeholder{color:rgba(20,12,0,.4)}
       <div id="pl-form-ab" style="margin-bottom:10px"></div>
       <div class="grid g-2 g2" style="gap:12px;margin-bottom:12px">
         <div class="fg"><label class="flabel" data-i18n="Title *">Title *</label><input type="text" id="pl-title" class="finput" placeholder="e.g. Monthly subscription" data-i18n-placeholder="e.g. Monthly subscription" maxlength="128"></div>
-        <div class="fg"><label class="flabel" data-i18n="Amount (FIRO)">Amount (FIRO)</label><input type="number" id="pl-amount" class="finput" placeholder="Blank = customer sets" data-i18n-placeholder="Blank = customer sets" step="0.01" min="0.01"></div>
+        <div class="fg"><label class="flabel" data-i18n="Amount (FIRO)">Amount (FIRO)</label><input type="number" id="pl-amount" class="finput" placeholder="Blank = customer sets" data-i18n-placeholder="Blank = customer sets" step="0.00001" min="0.00001"></div>
       </div>
       <div class="fg" style="margin-bottom:12px"><label class="flabel" data-i18n="Description (optional)">Description (optional)</label><input type="text" id="pl-desc" class="finput" placeholder="What is this payment for?" data-i18n-placeholder="What is this payment for?" maxlength="512"></div>
       <div class="fg" style="margin-bottom:12px"><label class="flabel" data-i18n="Success URL (optional)">Success URL (optional)</label><input type="url" id="pl-success" class="finput" placeholder="https://yourstore.com/thank-you"></div>
@@ -5246,6 +5255,95 @@ async function _pvLoad() {
       }).join('');
     }
   }
+  _pvRefundRequests(id, p.refund_overpayment);
+}
+
+async function _pvRefundRequests(id, overpayment) {
+  var sec = document.getElementById('pv-rr-sec');
+  var body = document.getElementById('pv-rr-body');
+  var pill = document.getElementById('pv-rr-status-pill');
+  var list = await API.get('/api/refund-requests?limit=500');
+  if (id !== _pvId_cur()) return;
+  var r = (Array.isArray(list) ? list : []).find(function (x) { return x.payment_id === id; });
+
+  if (!r) {
+    // No customer-submitted request yet. If the backend's own
+    // calculation (see /api/payments/{id}'s refund_overpayment block,
+    // app/services/refund_engine.calculate_overpayment) says this
+    // invoice is still genuinely overpaid and unclaimed, surface that
+    // to the operator anyway - otherwise an overpaid invoice is
+    // invisible here until the customer happens to act on it.
+    if (overpayment && overpayment.has_unclaimed_overpayment) {
+      sec.style.display = '';
+      pill.innerHTML = '<span class="rf-pill rf-part">' + escHtml(_ft('Unclaimed overpayment')) + '</span>';
+      var excessStr = '<span data-no-i18n>' + escHtml(_fgAmt(overpayment.available_excess_firo)) + ' FIRO</span>';
+      body.innerHTML =
+        '<dl class="kv">' + _pvRow('Available to refund', excessStr) + '</dl>' +
+        '<div class="kv-note" style="margin-top:8px">' +
+        escHtml(_ft('No refund request has been submitted by the customer yet. If they contact you directly, you can still send this amount manually from your own wallet and record it with the refund ledger above.')) +
+        '</div>';
+    } else {
+      sec.style.display = 'none';
+    }
+    return;
+  }
+  sec.style.display = '';
+
+  var statusPillClass = {
+    requested: 'rf-none', pending_approval: 'rf-none', approved: 'rf-part', ready_to_send: 'rf-part',
+    broadcast: 'rf-part', completed: 'rf-full', rejected: 'rf-none', failed: 'rf-none', manual_review: 'rf-part',
+  }[r.status] || 'rf-none';
+  pill.innerHTML = '<span class="rf-pill ' + statusPillClass + '">' + escHtml(_ft(r.status)) + '</span>';
+
+  var num = function (v) { return '<span data-no-i18n>' + escHtml(_fgAmt(v)) + ' FIRO</span>'; };
+  var dash = '<span class="kv-none">—</span>';
+  var kv = '';
+  kv += _pvRow('Excess amount', num(r.excess_amount_firo));
+  kv += _pvRow('Destination', (r.destination_type === 'spark' ? '<span data-no-i18n>Spark</span>' : escHtml(_ft('Transparent'))));
+  kv += _pvRow('Refund address', _pvId(r.destination_address, 24));
+  if (r.network_fee_firo != null) kv += _pvRow('Network fee', num(r.network_fee_firo));
+  if (r.amount_delivered_firo != null) kv += _pvRow('Amount delivered', num(r.amount_delivered_firo));
+  kv += _pvRow('Outgoing transaction', r.outgoing_txid ? _pvId(r.outgoing_txid, 18) : dash);
+  if (r.verification_detail) kv += _pvRow('Verification', '<span class="kv-note" data-no-i18n>' + escHtml(r.verification_detail) + '</span>');
+  if (r.rejection_reason) kv += _pvRow('Rejection reason', '<span class="kv-note" data-no-i18n>' + escHtml(r.rejection_reason) + '</span>');
+
+  var actions = '';
+  if (r.status === 'requested' || r.status === 'pending_approval') {
+    actions += '<button type="button" class="btn btn-y btn-sm" onclick="_rrApprove(\'' + r.id + '\')" data-i18n="Approve">Approve</button>';
+    actions += '<button type="button" class="btn btn-o btn-sm" onclick="_rrReject(\'' + r.id + '\')" data-i18n="Reject">Reject</button>';
+  } else if (['approved', 'ready_to_send', 'broadcast', 'manual_review', 'failed'].indexOf(r.status) !== -1) {
+    actions += '<div class="rr-txid-row">' +
+      '<input type="text" id="rr-txid-input" placeholder="' + escHtml(_ft('Outgoing transaction ID')) + '" data-no-i18n>' +
+      '<button type="button" class="btn btn-y btn-sm" onclick="_rrSubmitTxid(\'' + r.id + '\')" data-i18n="Verify transaction">Verify transaction</button>' +
+      '</div>';
+  }
+
+  body.innerHTML = '<dl class="kv">' + kv + '</dl>' + (actions ? '<div class="rr-actions">' + actions + '</div>' : '');
+}
+
+async function _rrApprove(id) {
+  var r = await API.post('/api/refund-requests/' + encodeURIComponent(id) + '/approve', {});
+  if (!r || r.error) { Toast.error((r && r.error) || _ft('Could not approve the refund.')); return; }
+  Toast.success(_ft('Refund approved'));
+  _pvRefundRequests(_pvId_cur());
+}
+
+async function _rrReject(id) {
+  var reason = prompt(_ft('Reason (optional):') || 'Reason (optional):') || '';
+  var r = await API.post('/api/refund-requests/' + encodeURIComponent(id) + '/reject', { reason: reason || null });
+  if (!r || r.error) { Toast.error((r && r.error) || _ft('Could not reject the refund.')); return; }
+  Toast.success(_ft('Refund rejected'));
+  _pvRefundRequests(_pvId_cur());
+}
+
+async function _rrSubmitTxid(id) {
+  var input = document.getElementById('rr-txid-input');
+  var txid = (input && input.value || '').trim();
+  if (!txid) { Toast.warning(_ft('Enter the transaction ID.')); return; }
+  var r = await API.post('/api/refund-requests/' + encodeURIComponent(id) + '/txid', { txid: txid });
+  if (!r || r.error) { Toast.error((r && r.error) || _ft('Could not verify that transaction.')); return; }
+  Toast.success(_ft('Verification result: ') + _ft(r.status));
+  _pvRefundRequests(_pvId_cur());
 }
 
 document.addEventListener('click', function (e) {

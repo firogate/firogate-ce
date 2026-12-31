@@ -481,7 +481,66 @@ async def get_payment(
     if not p: raise HTTPException(404, "Payment not found")
     from app.api.refunds import refund_totals
     refunded = await refund_totals(db, [p.id])
-    return dict(_fmt(p, full=True), refunded_firo=refunded.get(p.id, 0.0))
+    out = dict(_fmt(p, full=True), refunded_firo=refunded.get(p.id, 0.0))
+
+    # Surface the backend-authoritative overpayment/refund-request state to
+    # the operator too, not only to the customer's own checkout polling -
+    # otherwise an overpaid invoice with no customer-submitted request yet
+    # is invisible in the dashboard even though it's genuinely refundable.
+    try:
+        from app.services.refund_engine import calculate_overpayment
+        from app.models.refunds import RefundRequest
+        calc = await calculate_overpayment(db, p)
+        existing_rf = (await db.execute(
+            select(RefundRequest).where(RefundRequest.payment_id == p.id).order_by(RefundRequest.requested_at.desc())
+        )).scalars().first()
+        out["refund_overpayment"] = {
+            "available_excess_firo": calc["available_excess_firo"],
+            "has_unclaimed_overpayment": calc["eligible"] and existing_rf is None,
+        }
+    except Exception:
+        out["refund_overpayment"] = {"available_excess_firo": 0.0, "has_unclaimed_overpayment": False}
+    return out
+
+
+@router.get("/{payment_id}/receipt.pdf", dependencies=[Depends(require_api_permission("read_invoice"))])
+async def get_merchant_receipt_pdf(
+    payment_id: str,
+    merchant: User = Depends(get_merchant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Same PDF as the customer-facing one (app.services.receipt_pdf) but
+    authenticated via the merchant's own API key/session instead of a
+    checkout token - for merchants who want to fetch receipts for their
+    own records/accounting via the API, independent of the customer ever
+    visiting checkout again."""
+    res = await db.execute(
+        select(Payment).where(Payment.id == payment_id, Payment.merchant_id == merchant.id)
+    )
+    p = res.scalar_one_or_none()
+    if not p:
+        raise HTTPException(404, "Payment not found")
+
+    from app.services.receipt_pdf import build_receipt_pdf, receipt_available
+    if not receipt_available(p):
+        raise HTTPException(400, "Receipt only available for confirmed payments")
+
+    from app.core.config import get_settings as _gs
+    s = _gs()
+    is_testnet = s.is_testnet
+    explorer_url = (
+        f"https://testexplorer.firo.org/tx/{p.txid}" if (p.txid and is_testnet)
+        else f"https://explorer.firo.org/tx/{p.txid}" if p.txid
+        else None
+    )
+
+    pdf_bytes = build_receipt_pdf(p, merchant, explorer_url)
+    fname = f"receipt-{p.id[:8]}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
 
 
 def _methods(p: Payment) -> list[dict]:
@@ -642,6 +701,45 @@ async def public_status(payment_id: str, request: Request, db: AsyncSession = De
         result["node_healthy"] = await node_healthy()
     except Exception:
         result["node_healthy"] = True  # assume healthy if we can't check
+
+    # Backend-authoritative overpayment/refund state for the checkout page.
+    # The frontend only ever renders this block - it never computes
+    # eligibility, the excess amount, or the decision deadline itself.
+    try:
+        from app.services.refund_engine import (
+            calculate_overpayment, get_or_open_decision_window,
+            expire_decision_if_due, decision_window_state,
+        )
+        from app.models.refunds import RefundRequest
+        calc = await calculate_overpayment(db, p)
+        existing_rf = (await db.execute(
+            select(RefundRequest).where(RefundRequest.payment_id == p.id).order_by(RefundRequest.requested_at.desc())
+        )).scalars().first()
+        refund_block = {
+            "eligible": calc["eligible"] and existing_rf is None,
+            "excess_firo": calc["available_excess_firo"],
+            "request": None,
+            "decision": None,
+        }
+        if existing_rf is not None:
+            refund_block["request"] = {
+                "id": existing_rf.id,
+                "status": existing_rf.status.value if hasattr(existing_rf.status, "value") else existing_rf.status,
+                "destination_type": existing_rf.destination_type.value if hasattr(existing_rf.destination_type, "value") else existing_rf.destination_type,
+                "excess_firo": existing_rf.excess_amount_firo,
+            }
+        elif calc["eligible"]:
+            decision = await get_or_open_decision_window(db, p)
+            decision = await expire_decision_if_due(db, decision)
+            await db.commit()
+            refund_block["decision"] = decision_window_state(decision)
+            if decision.decision is not None:
+                refund_block["eligible"] = False
+        result["refund"] = refund_block
+    except Exception as e:
+        import logging as _log
+        _log.getLogger(__name__).error("refund status block failed: %s", e, exc_info=True)
+        result["refund"] = {"eligible": False, "excess_firo": 0.0, "request": None, "decision": None}
     return result
 
 
@@ -815,6 +913,48 @@ async def get_receipt(payment_id: str, request: Request, db: AsyncSession = Depe
         "is_testnet":       is_testnet,
         "network":          "testnet" if is_testnet else "mainnet",
     }
+
+
+@public_router.get("/public/{payment_id}/receipt.pdf")
+async def get_receipt_pdf(payment_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """Downloadable PDF counterpart to get_receipt() above - same data,
+    same auth (checkout token), same confirmed-only gate, rendered as a
+    real document the customer can save/print rather than JSON for the
+    page to render. See app/services/receipt_pdf.py."""
+    res = await db.execute(select(Payment).where(Payment.id == payment_id))
+    p = res.scalar_one_or_none()
+    if not p:
+        raise HTTPException(404, "Payment not found")
+
+    tok = _checkout_token(request)
+    ts = p.created_at.isoformat() if p.created_at else ""
+    from app.core.security import verify_checkout_token as _vct_pdf
+    if not tok or not _vct_pdf(payment_id, ts, tok):
+        raise HTTPException(403, "Invalid checkout token")
+
+    from app.services.receipt_pdf import build_receipt_pdf, receipt_available
+    if not receipt_available(p):
+        raise HTTPException(400, "Receipt only available for confirmed payments")
+
+    mres = await db.execute(select(User).where(User.id == p.merchant_id))
+    merchant = mres.scalar_one_or_none()
+
+    from app.core.config import get_settings as _gs
+    s = _gs()
+    is_testnet = s.is_testnet
+    explorer_url = (
+        f"https://testexplorer.firo.org/tx/{p.txid}" if (p.txid and is_testnet)
+        else f"https://explorer.firo.org/tx/{p.txid}" if p.txid
+        else None
+    )
+
+    pdf_bytes = build_receipt_pdf(p, merchant, explorer_url)
+    fname = f"receipt-{p.id[:8]}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
 
 
 

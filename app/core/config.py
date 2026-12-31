@@ -108,6 +108,16 @@ class Settings(BaseSettings):
     NODE_REFERENCE_URL:                    str = ""
     NODE_REFERENCE_MAX_BEHIND:             int = 5
 
+    # ─ Overpayment refund requests ─
+    # How long a customer has, after an overpayment is detected, to submit a
+    # refund request before the window closes (backend-enforced; see
+    # app/services/refund_engine.py). Decided server-side, never by a JS
+    # countdown alone.
+    REFUND_DECISION_WINDOW_MINUTES:        int = 10
+    # The minimum excess, in FIRO, worth offering a refund for at all --
+    # below this, network fees would likely exceed or dominate the refund,
+    # so the option is not shown and no decision window opens.
+    REFUND_MIN_EXCESS_FIRO:                float = 0.001
     RESEND_API_KEY:                str   = ""
     FROM_EMAIL:                    str   = ""
     FROM_NAME:                     str   = "FiroGate"
