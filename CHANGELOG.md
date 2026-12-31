@@ -1,6 +1,25 @@
 # Changelog
 
-Current: **API v1.2** · **App 0.1.7**
+Current: **API v1.3** · **App 0.1.8**
+
+---
+
+## [0.1.8] 2026-12 App 0.1.8
+
+### API
+#### Added
+- Receipt PDF endpoint for confirmed payments: `GET /api/payments/{payment_id}/receipt.pdf` (merchant API key, `read_invoice`) and public checkout-token receipt PDF endpoint.
+- API docs updated for the receipt PDF endpoint.
+
+### App
+#### Added
+- Node health monitor with Telegram alerts and checkout pause when the node is unhealthy.
+
+#### Changed
+- Payment receipt PDF redesigned to the v2 FIRO receipt layout (pure Python generation).
+- Updated FiroGate logo assets and favicon.
+- Landing page mobile product cards improved (swipe/scroll layout).
+- Paylink minimum amount lowered to `0.00001` FIRO.
 
 ---
 
