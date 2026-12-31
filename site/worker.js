@@ -6,7 +6,7 @@ const HTML = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FiroGate CE: Open-source payment gateway for FIRO</title>
 <meta name="description" content="Accept FIRO on your own server. Open-source, self-hosted and non-custodial.">
-<link rel="icon" href="/favicon.ico?v=d408eeb1d9">
+<link rel="icon" href="/favicon.ico?v=cefcd3f929">
 <link rel="preload" href="/fonts/inter-latin-400-normal.woff2?v=8909904ab6" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin-800-normal.woff2?v=a7d0a50f15" as="font" type="font/woff2" crossorigin>
 <style>
@@ -122,9 +122,6 @@ const HTML = `<!DOCTYPE html>
   h2 { margin: 10px 0 12px; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 800; }
   .head p { margin: 0; color: var(--text-2); font-size: 1.05rem; }
 
-  .styles { display: flex; gap: 18px; justify-content: center; }
-  .styles figure { margin: 0; flex: 0 1 200px; }
-  .styles figcaption { margin-top: 12px; text-align: center; font-size: .86rem; font-weight: 600; color: var(--text-2); }
 
   .rows { display: grid; gap: 88px; }
   .row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 56px; align-items: center; }
@@ -186,9 +183,6 @@ const HTML = `<!DOCTYPE html>
     .row.flip .copy { order: 0; }
     .row p { max-width: none; }
     .list { grid-template-columns: 1fr 1fr; }
-    .styles { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; }
-    .styles::-webkit-scrollbar { display: none; }
-    .styles figure { flex: 0 0 168px; scroll-snap-align: start; }
     section { padding: 72px 0; }
   }
   @media (max-width: 600px) {
@@ -285,8 +279,6 @@ const HTML = `<!DOCTYPE html>
   .kicker { font: 500 .92rem var(--font); letter-spacing: 0; color: var(--text-3); }
   .head.c { margin-inline: 0; text-align: start; }
   .head { margin-bottom: 40px; }
-  .styles { justify-content: space-between; }
-  .styles figure { flex: 1 1 0; max-width: 210px; }
   .more { justify-content: flex-start; }
   .list li { font-weight: 500; }
   .term { border: 0; border-radius: 18px; }
@@ -309,8 +301,6 @@ const HTML = `<!DOCTYPE html>
     .hero-in .globe { position: absolute; z-index: 0; top: -60px; inset-inline-end: -250px; width: 460px; height: 460px; margin: 0; opacity: .45; }
     .cta-tile { padding: 44px 26px; border-radius: 22px; }
     .cta-tile .globe { width: 380px; height: 380px; inset-inline-end: -190px; opacity: .24; }
-    .styles { justify-content: flex-start; }
-    .styles figure { flex: 0 0 168px; max-width: none; }
   }
   @media (max-width: 600px) {
     .hero { padding-top: 12px; }
@@ -345,6 +335,44 @@ const HTML = `<!DOCTYPE html>
   @media (max-width: 900px) {
     .hero-in .globe { opacity: .28; }
   }
+
+  @media (max-width: 600px) {
+    #product .rows {
+      display: flex !important;
+      grid-template-columns: none !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      gap: 10px;
+      padding: 4px 2px 12px;
+      margin: 0 -25px;
+      padding-left: 15px;
+      padding-right: 15px;
+      scrollbar-width: none;
+      scroll-behavior: smooth;
+    }
+    #product .rows::-webkit-scrollbar { display: none; }
+    #product .row {
+      flex: 0 0 86%;
+      min-width: 0;
+      scroll-snap-align: start;
+      display: flex !important;
+      flex-direction: column;
+      grid-template-columns: none !important;
+      gap: 14px;
+      align-items: stretch;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.04);
+      clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 95px, 100% 100%, 0 100%, 0 95px);
+    }
+    #product .row > .copy { order: 1; }
+    #product .row > .frame { order: 2; width: 100%; }
+    #product .row .frame img { width: 100%; height: auto; display: block; }
+  }
 </style>
 <script>document.documentElement.className = 'js';</script>
 </head>
@@ -376,7 +404,6 @@ const HTML = `<!DOCTYPE html>
     </a>
     <nav class="nav-links" aria-label="Primary">
       <a href="#product">Product</a>
-      <a href="#checkout">Checkout</a>
       <a href="#features">Features</a>
       <a href="#install">Install</a>
     </nav>
@@ -394,19 +421,18 @@ const HTML = `<!DOCTYPE html>
   </div>
 </header>
 
+
 <div class="sheet-bg" id="sheetBg" hidden></div>
 <aside class="sheet" id="sheet" aria-label="Menu" aria-hidden="true">
   <button class="icon-btn" id="sheetClose" type="button" aria-label="Close menu">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
   </button>
   <a href="#product">Product</a>
-  <a href="#checkout">Checkout</a>
   <a href="#features">Features</a>
   <a href="#install">Install</a>
   <a class="btn btn-line" href="https://demo.firogate.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg> Try the demo</a>
   <a class="btn btn-main" href="https://github.com/firogate/firogate-ce" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.2c0 4.5 2.87 8.32 6.84 9.67.5.1.68-.22.68-.5 0-.24-.01-1.04-.01-1.88-2.78.61-3.37-1.2-3.37-1.2-.46-1.18-1.11-1.5-1.11-1.5-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.55 2.34 1.1 2.91.84.09-.66.35-1.1.63-1.35-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.63 1.03 2.75 0 3.94-2.35 4.8-4.58 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .28.18.61.69.5A10.02 10.02 0 0 0 22 12.2C22 6.58 17.52 2 12 2Z"/></svg> GitHub</a>
 </aside>
-
 
 <main id="main">
   <section class="hero">
@@ -498,22 +524,6 @@ const HTML = `<!DOCTYPE html>
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section id="checkout">
-    <div class="wrap">
-      <div class="head c rv">
-        <span class="kicker">Checkout</span>
-        <h2>16 checkout styles. Pick yours.</h2>
-        <p>Your colours, your logo, your store name.</p>
-      </div>
-      <div class="styles rv">
-        <figure><div class="frame" style="padding:28px 20px;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center"><figcaption style="font-size:16px;font-weight:600;color:var(--ink)">Fintech</figcaption></div></figure>
-        <figure><div class="frame" style="padding:28px 20px;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center"><figcaption style="font-size:16px;font-weight:600;color:var(--ink)">Receipt</figcaption></div></figure>
-        <figure><div class="frame" style="padding:28px 20px;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center"><figcaption style="font-size:16px;font-weight:600;color:var(--ink)">Brutalist</figcaption></div></figure>
-      </div>
-      <div class="more rv"><a class="btn btn-line" href="https://demo.firogate.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg> Try them live</a></div>
     </div>
   </section>
 
