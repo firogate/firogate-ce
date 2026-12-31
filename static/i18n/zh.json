@@ -668,7 +668,7 @@
   "Powered by": "由",
   "Firo payments": "Firo 支付",
   "Processing…": "处理中…",
-  "Please enter a valid amount (min 0.01 FIRO).": "请输入有效金额（最低 0.01 FIRO）。",
+  "Please enter a valid amount (min 0.00001 FIRO).": "请输入有效金额（最低 0.00001 FIRO）。",
   "Please enter your email address.": "请输入您的电子邮件地址。",
   "Failed to create payment. Please try again.": "创建付款失败，请重试。",
   "Network error. Please try again.": "网络错误，请重试。",

@@ -655,7 +655,7 @@
   "Powered by": "مدعوم من",
   "Firo payments": "مدفوعات فيرو",
   "Processing…": "جارٍ المعالجة…",
-  "Please enter a valid amount (min 0.01 FIRO).": "أدخل مبلغاً صحيحاً (الحد الأدنى 0.01 FIRO).",
+  "Please enter a valid amount (min 0.00001 FIRO).": "أدخل مبلغاً صحيحاً (الحد الأدنى 0.00001 FIRO).",
   "Please enter your email address.": "أدخل عنوان بريدك الإلكتروني.",
   "Failed to create payment. Please try again.": "فشل إنشاء الدفع. يرجى المحاولة مرة أخرى.",
   "Network error. Please try again.": "خطأ في الشبكة. يرجى المحاولة مرة أخرى.",

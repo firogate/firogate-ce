@@ -668,7 +668,7 @@
   "Powered by": "Unterstützt von",
   "Firo payments": "Firo-Zahlungen",
   "Processing…": "Verarbeitung…",
-  "Please enter a valid amount (min 0.01 FIRO).": "Bitte geben Sie einen gültigen Betrag ein (min. 0,01 FIRO).",
+  "Please enter a valid amount (min 0.00001 FIRO).": "Bitte geben Sie einen gültigen Betrag ein (min. 0,00001 FIRO).",
   "Please enter your email address.": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
   "Failed to create payment. Please try again.": "Zahlung konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
   "Network error. Please try again.": "Netzwerkfehler. Bitte versuchen Sie es erneut.",

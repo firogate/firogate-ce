@@ -635,9 +635,9 @@ async function startPLPayment() {
     amount = parseFloat(rawVal);
   }
 
-  var MIN_AMOUNT = 0.01;
+  var MIN_AMOUNT = 0.00001;
   if (!amount || isNaN(amount) || amount < MIN_AMOUNT) {
-    showAlert(_t('Please enter a valid amount (min 0.01 FIRO).'), 'err');
+    showAlert(_t('Please enter a valid amount (min 0.00001 FIRO).'), 'err');
     var inp = document.getElementById('pl-custom-amount');
     if (inp) {
       inp.classList.remove('err');

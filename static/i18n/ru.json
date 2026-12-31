@@ -668,7 +668,7 @@
   "Powered by": "На базе",
   "Firo payments": "Платежи Firo",
   "Processing…": "Обработка…",
-  "Please enter a valid amount (min 0.01 FIRO).": "Введите корректную сумму (мин. 0.01 FIRO).",
+  "Please enter a valid amount (min 0.00001 FIRO).": "Введите корректную сумму (мин. 0.00001 FIRO).",
   "Please enter your email address.": "Введите адрес электронной почты.",
   "Failed to create payment. Please try again.": "Не удалось создать платёж. Попробуйте снова.",
   "Network error. Please try again.": "Ошибка сети. Попробуйте снова.",
